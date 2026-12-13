@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDEKA-like fixture</title>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const fixture = window.__fixture = {
+    verifyClicks: 0,
+    programmaticClicks: 0,
+    submits: 0,
+    formSubmitCalls: 0,
+    captchaTouches: 0,
+    captchaReads: 0,
+    captchaWrites: 0,
+    captchaWidgetTextReads: 0,
+  };
+  const valueDescriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  const originalClick = HTMLElement.prototype.click;
+  HTMLElement.prototype.click = function () { fixture.programmaticClicks++; return originalClick.call(this); };
+  const originalFormSubmit = HTMLFormElement.prototype.submit;
+  HTMLFormElement.prototype.submit = function () { fixture.formSubmitCalls++; return originalFormSubmit.call(this); };
+  document.addEventListener("submit", function (event) { fixture.submits++; event.preventDefault(); });
+
+  const formView =
+    '<form id="claim">' +
+    '<input id="cardNumber1" maxlength="6"><input id="cardNumber2" maxlength="14"><input id="pin" maxlength="4">' +
+    '<input id="captchaInput" name="captchaInput" autocomplete="off">' +
+    '<input id="captchaInput2" name="captchaInput2" tabindex="-1" style="position:absolute;left:-9999px">' +
+    '<div class="frc-captcha" data-sitekey="synthetic"><span id="captchaChallenge">K7M2QX</span></div>' +
+    '<div class="error-message" hidden></div>' +
+    '<button type="button" class="verify-button">Guthaben prüfen</button>' +
+    '</form>';
+  const saldoView =
+    '<div class="result-wrapper"><div class="result-content">' +
+    '<div class="remaining-balance"><span class="amount">25,00 €</span></div>' +
+    '<div class="voucher-amount">50,00 €</div>' +
+    '<div class="expiry-date">31.12.2027</div>' +
+    '<div class="status">Aktiv</div>' +
+    '</div></div>';
+
+  function watchCaptcha() {
+    ["captchaInput", "captchaInput2"].forEach(function (id) {
+      const input = document.getElementById(id);
+      Object.defineProperty(input, "value", {
+        configurable: true,
+        get() { fixture.captchaReads++; return valueDescriptor.get.call(this); },
+        set(value) { fixture.captchaWrites++; valueDescriptor.set.call(this, value); },
+      });
+      ["focus", "input", "change", "click", "keydown"].forEach(function (name) {
+        input.addEventListener(name, function () { fixture.captchaTouches++; });
+      });
+    });
+    const widget = document.querySelector(".frc-captcha");
+    const textContent = Object.getOwnPropertyDescriptor(Node.prototype, "textContent");
+    Object.defineProperty(widget, "textContent", {
+      configurable: true,
+      get() { fixture.captchaWidgetTextReads++; return textContent.get.call(this); },
+      set(value) { textContent.set.call(this, value); },
+    });
+    widget.addEventListener("click", function () { fixture.captchaTouches++; });
+    // Simulated proof-of-work progress keeps mutating the widget subtree.
+    setInterval(function () {
+      const challenge = document.getElementById("captchaChallenge");
+      if (challenge) challenge.firstChild.nodeValue = "K7M2Q" + (Date.now() % 10);
+    }, 40);
+  }
+
+  function render() {
+    const app = document.getElementById("app");
+    if (location.hash === "#/saldo") {
+      app.innerHTML = saldoView;
+      return;
+    }
+    app.innerHTML = formView;
+    watchCaptcha();
+    const message = app.querySelector(".error-message");
+    app.querySelector(".verify-button").addEventListener("click", function () {
+      fixture.verifyClicks++;
+      if (params.has("error")) {
+        message.textContent = "Ungültige Kartennummer oder PIN";
+        message.hidden = false;
+      } else {
+        location.hash = "#/saldo";
+      }
+    });
+  }
+
+  window.addEventListener("hashchange", render);
+  render();
+})();
+</script>
+</body>
+</html>

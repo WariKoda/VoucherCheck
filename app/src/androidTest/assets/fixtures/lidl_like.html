@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lidl-like fixture</title>
+<style>.AGiftyBalanceCheck--hidden { display: none; }</style>
+</head>
+<body>
+<div class="AGiftyBalanceCheck" id="widget">
+  <div id="fields"></div>
+  <div class="frc-captcha AGiftyBalanceCheck__frcCaptcha" data-sitekey="synthetic"></div>
+  <button type="button" class="ods-button--primary" id="check">JETZT ABFRAGEN</button>
+  <div class="AGiftyBalanceCheck__alert-error-validation AGiftyBalanceCheck--hidden">Ungültige Kartennummer oder PIN</div>
+  <div class="AGiftyBalanceCheck__results AGiftyBalanceCheck--hidden" id="results">
+    <div class="AGiftyBalanceCheck__result-balance"><span class="AGiftyBalanceCheck__result_value">12,34 €</span></div>
+    <div class="AGiftyBalanceCheck__result-status"><span class="AGiftyBalanceCheck__result_value">Aktiv</span></div>
+    <div class="AGiftyBalanceCheck__result-expires"><span class="AGiftyBalanceCheck__result_value">31.12.2027</span></div>
+  </div>
+</div>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const fixture = window.__fixture = {
+    model: { card: "", pin: "" },
+    bubbledInputs: 0,
+    bubbledChanges: 0,
+    directAssignments: 0,
+    checkClicks: 0,
+    submits: 0,
+  };
+  const valueDescriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+
+  document.addEventListener("input", function () { fixture.bubbledInputs++; });
+  document.addEventListener("change", function () { fixture.bubbledChanges++; });
+  document.addEventListener("submit", function () { fixture.submits++; });
+
+  function bind(input, key) {
+    // Vue v-model reads event.target.value from the input event.
+    input.addEventListener("input", function (event) { fixture.model[key] = event.target.value; });
+    if (params.has("instrument")) {
+      // React-style value tracker: assigning el.value directly bypasses the framework.
+      Object.defineProperty(input, "value", {
+        configurable: true,
+        get() { return valueDescriptor.get.call(this); },
+        set() { fixture.directAssignments++; },
+      });
+    }
+  }
+
+  if (!params.has("nofields")) {
+    document.getElementById("fields").innerHTML =
+      '<div class="AGiftyBalanceCheck__input-card-number"><input type="text" placeholder="GUTSCHEIN"></div>' +
+      '<div class="AGiftyBalanceCheck__input-pin"><input type="text" placeholder="PIN"></div>';
+    bind(document.querySelector(".AGiftyBalanceCheck__input-card-number input"), "card");
+    bind(document.querySelector(".AGiftyBalanceCheck__input-pin input"), "pin");
+  }
+
+  const results = document.getElementById("results");
+  if (params.has("prefilled")) {
+    results.classList.remove("AGiftyBalanceCheck--hidden");
+  }
+  document.getElementById("check").addEventListener("click", function () {
+    fixture.checkClicks++;
+    results.classList.remove("AGiftyBalanceCheck--hidden");
+  });
+})();
+</script>
+</body>
+</html>
