@@ -281,9 +281,9 @@ object PinImagePreprocessor {
         val minHeight = max(MIN_COMPONENT_HEIGHT_PX, (tallest * MIN_COMPONENT_HEIGHT_RATIO).toInt())
         val kept = inside.filter { it.height >= minHeight }.map { it.id }.toSet()
 
-        val totalInk = components.sumOf { it.pixels }
+        val interiorInk = components.filter { !it.touchesBorder(w, h) }.sumOf { it.pixels }
         val keptInk = components.filter { it.id in kept }.sumOf { it.pixels }
-        if (kept.isEmpty() || keptInk < totalInk * MIN_SURVIVING_INK_RATIO) return binary
+        if (kept.isEmpty() || keptInk < interiorInk * MIN_SURVIVING_INK_RATIO) return binary
 
         return GrayImage(w, h, ByteArray(w * h) { if (labels[it] in kept) BLACK else WHITE })
     }

@@ -419,7 +419,7 @@ private fun CameraSection(
                     onClick = { onTorchChange(!torchOn) },
                     label = { Text(stringResource(R.string.scanner_torch)) },
                     modifier = Modifier
-                        .align(Alignment.TopEnd)
+                        .align(Alignment.TopStart)
                         .padding(8.dp),
                 )
             }

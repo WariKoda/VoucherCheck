@@ -213,6 +213,14 @@ class PinImagePreprocessorTest {
         assertEquals(source, PinImagePreprocessor.cleanComponents(source))
     }
 
+    @Test fun cleanComponentsDropsOutsizedBorderBlobWhileKeepingInteriorGlyphs() {
+        val source = page(80, 60, (0..79) to (0..25), (20..25) to (32..50), (45..50) to (32..50))
+        val cleaned = PinImagePreprocessor.cleanComponents(source)
+        assertFalse(cleaned.isInk(40, 10))
+        assertTrue(cleaned.isInk(22, 40))
+        assertTrue(cleaned.isInk(47, 40))
+    }
+
     @Test fun cleanComponentsLeavesABlankPageAlone() {
         val blank = page(20, 20)
         assertSame(blank, PinImagePreprocessor.cleanComponents(blank))
