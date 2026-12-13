@@ -67,8 +67,9 @@ class MainActivity : AppCompatActivity() {
                 )
                 onDispose {}
             }
+            val secure = loaded != null && shouldEnableFlagSecure(state.route, loaded.flagSecureEnabled)
             SideEffect {
-                applySecureWindowFlag(this, loaded != null && shouldEnableFlagSecure(state.route, loaded.flagSecureEnabled))
+                applySecureWindowFlag(this, secure)
             }
             LaunchedEffect(loaded?.language) { loaded?.let { applyLanguage(it.language) } }
 
