@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">VoucherCheck</string>
-    <string name="placeholder_title">Guthaben von Geschenkkarten prüfen</string>
 
     <string name="scanner_back">Zurück</string>
     <string name="scanner_torch">Taschenlampe</string>
@@ -49,4 +48,113 @@
     <string name="scanner_ocr_reading">PIN wird gelesen …</string>
     <string name="scanner_ocr_suggested">PIN gelesen. Jede Ziffer prüfen.</string>
     <string name="scanner_ocr_manual">PIN mit dem Ziffernblock eingeben.</string>
+
+    <string name="common_back">Zurück</string>
+    <string name="common_cancel">Abbrechen</string>
+    <string name="common_close">Schließen</string>
+
+    <string name="home_settings">Einstellungen</string>
+    <string name="home_pin_required">PIN erforderlich</string>
+    <string name="home_no_pin">Keine PIN</string>
+    <string name="home_empty_title">Keine Händler aktiviert</string>
+    <string name="home_empty_body">Aktiviere in den Einstellungen mindestens einen Händler, um Karten zu prüfen.</string>
+    <string name="home_empty_action">Einstellungen öffnen</string>
+
+    <plurals name="tally_cards">
+        <item quantity="one">%1$d Karte</item>
+        <item quantity="other">%1$d Karten</item>
+    </plurals>
+    <plurals name="tally_unreadable">
+        <item quantity="one">%1$d nicht lesbar</item>
+        <item quantity="other">%1$d nicht lesbar</item>
+    </plurals>
+    <string name="tally_end_session">Sitzung beenden</string>
+
+    <string name="check_reload">Seite neu laden</string>
+    <string name="check_copy_bar_show">Kopierleiste einblenden</string>
+    <string name="check_copy_bar_hide">Kopierleiste ausblenden</string>
+    <string name="check_grab_result">Ergebnis übernehmen</string>
+    <string name="check_enter_manually">Manuell eingeben</string>
+    <string name="check_status_loading">Seite lädt … %1$d%%</string>
+    <string name="check_status_ready">Seite geladen. Warte auf das Formular …</string>
+    <string name="check_status_filled">Karte eingetragen. Löse das CAPTCHA und sende das Formular auf der Seite ab.</string>
+    <string name="check_status_missing_fields">Das Formular wurde nicht gefunden. Nutze die Kopierleiste unten.</string>
+    <string name="check_status_no_selectors">Dieser Händler braucht manuelle Eingabe. Nutze die Kopierleiste unten.</string>
+    <string name="check_status_bridge_unavailable">Automatisches Ausfüllen ist hier nicht verfügbar. Nutze die Kopierleiste unten.</string>
+    <string name="check_status_grab_empty">Auf der Seite ist noch kein Ergebnis. Sende erst das Formular ab und tippe dann auf „Ergebnis übernehmen“.</string>
+    <string name="check_status_portal_error">Die Händlerseite meldet: %1$s</string>
+    <string name="check_status_load_error">Die Seite konnte nicht geladen werden: %1$s</string>
+
+    <string name="copy_bar_title">Kopierleiste</string>
+    <string name="copy_bar_hint">Eine Schaltfläche antippen und dann in das passende Feld auf der Seite einfügen.</string>
+    <string name="copy_part">Teil %1$d kopieren (••••)</string>
+    <string name="copy_card">Karte kopieren (%1$s)</string>
+    <string name="copy_pin">PIN kopieren (••••)</string>
+    <string name="copy_done">Kopiert (geschützt)</string>
+
+    <string name="manual_result_title">Ergebnis manuell eingeben</string>
+    <string name="manual_result_body">Nutze das, wenn die Seite das Guthaben zeigt, VoucherCheck es aber nicht auslesen kann.</string>
+    <string name="manual_result_balance_label">Guthaben</string>
+    <string name="manual_result_balance_error">Betrag wie 25,50 eingeben.</string>
+    <string name="manual_result_status_label">Status (optional)</string>
+    <string name="manual_result_expiry_label">Ablaufdatum (optional)</string>
+    <string name="manual_result_expiry_hint">TT.MM.JJJJ</string>
+    <string name="manual_result_expiry_error">Format TT.MM.JJJJ verwenden.</string>
+    <string name="manual_result_confirm">Ergebnis anzeigen</string>
+
+    <string name="external_title">Im Browser öffnen?</string>
+    <string name="external_body">Die Seite möchte %1$s außerhalb von VoucherCheck öffnen.</string>
+    <string name="external_open">Im Browser öffnen</string>
+    <string name="external_no_browser">Es wurde keine Browser-App gefunden.</string>
+
+    <string name="status_active">Aktiv</string>
+    <string name="status_inactive">Inaktiv</string>
+    <string name="status_empty">Leer</string>
+    <string name="status_expired">Abgelaufen</string>
+    <string name="status_blocked">Gesperrt</string>
+
+    <string name="result_balance_label">Guthaben</string>
+    <string name="result_amount_unreadable">Betrag nicht erkannt</string>
+    <string name="result_expiry_label">Gültig bis</string>
+    <string name="result_card_label">Karte</string>
+    <string name="result_session_title">Diese Sitzung</string>
+    <string name="result_scan_next">Nächste Karte scannen</string>
+    <string name="result_switch_provider">Händler wechseln</string>
+
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_theme_title">Design</string>
+    <string name="theme_auto">Auto</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="settings_language_title">Sprache</string>
+    <string name="language_auto">Auto</string>
+    <string name="language_en">EN</string>
+    <string name="language_de">DE</string>
+    <string name="settings_providers_title">Aktive Händler</string>
+    <string name="settings_providers_subtitle">Händler, die auf dem Startbildschirm erscheinen.</string>
+    <string name="settings_privacy_title">Datenschutz und Scannen</string>
+    <string name="settings_flag_secure_title">Bildschirmschutz (FLAG_SECURE)</string>
+    <string name="settings_flag_secure_subtitle">Sperrt Screenshots und Bildschirmaufnahmen auf Scanner- und Prüfbildschirm. Der Ergebnisbildschirm bleibt für Screenshots offen.</string>
+    <string name="settings_ocr_title">PIN per OCR automatisch lesen</string>
+    <string name="settings_ocr_subtitle">Liest die PIN auf diesem Gerät aus dem Kamerabild. Du bestätigst sie immer, bevor geprüft wird.</string>
+    <string name="settings_webview_title">WebView-Daten</string>
+    <string name="settings_webview_subtitle">Cookies, Websitedaten und Cache der Händlerseiten.</string>
+    <string name="settings_webview_clear">Jetzt löschen</string>
+    <string name="settings_webview_cleared">WebView-Daten gelöscht</string>
+    <string name="settings_about_title">Über die App und Lizenzen</string>
+    <string name="settings_version_label">Version</string>
+    <string name="settings_license_label">Lizenz</string>
+    <string name="settings_license_value">GPL-3.0-or-later</string>
+    <string name="settings_repository_label">Quellcode</string>
+    <string name="settings_repository_value">WariKoda/VoucherCheck</string>
+    <string name="settings_notices_label">Open-Source-Hinweise</string>
+    <string name="settings_disclaimer">Steht in keiner Verbindung zu den aufgeführten Händlern. Auf diesem Gerät werden weder Kartennummern noch PINs gespeichert.</string>
+
+    <string name="notices_title">Open-Source-Hinweise</string>
+    <string name="notices_intro">VoucherCheck steht unter der GNU General Public License, Version 3 oder neuer. Die App nutzt diese Projekte von Dritten:</string>
+    <string name="notice_zxing_cpp">zxing-cpp · Apache License 2.0\nhttps://github.com/zxing-cpp/zxing-cpp</string>
+    <string name="notice_tesseract4android">Tesseract4Android · Apache License 2.0\nEnthält Tesseract, Leptonica, libjpeg und libpng.\nhttps://github.com/adaptech-cz/Tesseract4Android</string>
+    <string name="notice_tessdata_fast">tessdata_fast · Apache License 2.0\nhttps://github.com/tesseract-ocr/tessdata_fast</string>
+    <string name="notice_androidx">AndroidX einschließlich CameraX · Apache License 2.0\nhttps://github.com/androidx/androidx</string>
+    <string name="notices_footer">Urheberrechts- und Lizenzhinweise stehen in den jeweiligen Upstream-Projekten.</string>
 </resources>

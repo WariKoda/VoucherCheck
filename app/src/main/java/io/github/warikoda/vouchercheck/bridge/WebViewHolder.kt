@@ -2,6 +2,7 @@
 package io.github.warikoda.vouchercheck.bridge
 
 import android.content.Context
+import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.WebStorage
 import android.webkit.WebView
@@ -45,6 +46,7 @@ class WebViewHolder(private val context: Context) {
 
     fun destroy() {
         releaseController()
+        (webView.parent as? ViewGroup)?.removeView(webView)
         webView.destroy()
     }
 
