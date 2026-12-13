@@ -12,6 +12,10 @@ sealed interface AppRoute {
         val capture: CardData,
         val step: CheckStepState = CheckStepState.LOADING,
     ) : AppRoute
-    data class Result(val balance: BalanceResult) : AppRoute
+    data class Result(
+        val balance: BalanceResult,
+        val wasDuplicate: Boolean = false,
+        val previousResult: BalanceResult? = null,
+    ) : AppRoute
     data object Settings : AppRoute
 }

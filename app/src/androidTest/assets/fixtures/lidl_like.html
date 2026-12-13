@@ -28,6 +28,7 @@
     directAssignments: 0,
     checkClicks: 0,
     submits: 0,
+    hydrations: 0,
   };
   const valueDescriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
 
@@ -48,12 +49,32 @@
     }
   }
 
-  if (!params.has("nofields")) {
+  function mountFields() {
     document.getElementById("fields").innerHTML =
       '<div class="AGiftyBalanceCheck__input-card-number"><input type="text" placeholder="GUTSCHEIN"></div>' +
       '<div class="AGiftyBalanceCheck__input-pin"><input type="text" placeholder="PIN"></div>';
     bind(document.querySelector(".AGiftyBalanceCheck__input-card-number input"), "card");
     bind(document.querySelector(".AGiftyBalanceCheck__input-pin input"), "pin");
+  }
+
+  if (!params.has("nofields")) {
+    mountFields();
+  }
+
+  if (params.has("hydrate")) {
+    // Late client-side hydration: the first fill is followed by freshly mounted, empty inputs.
+    let hydrated = false;
+    document.addEventListener("input", function () {
+      if (hydrated) return;
+      hydrated = true;
+      setTimeout(function () {
+        fixture.hydrations++;
+        mountFields();
+        document.querySelectorAll("#fields input").forEach(function (input) {
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+      }, 500);
+    });
   }
 
   const results = document.getElementById("results");
@@ -62,7 +83,13 @@
   }
   document.getElementById("check").addEventListener("click", function () {
     fixture.checkClicks++;
-    results.classList.remove("AGiftyBalanceCheck--hidden");
+    if (params.has("rerender")) {
+      // A new lookup clears the old result and renders the answer again after a delay.
+      results.classList.add("AGiftyBalanceCheck--hidden");
+      setTimeout(function () { results.classList.remove("AGiftyBalanceCheck--hidden"); }, 400);
+    } else {
+      results.classList.remove("AGiftyBalanceCheck--hidden");
+    }
   });
 })();
 </script>

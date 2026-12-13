@@ -54,10 +54,12 @@ class ResultFormattingTest {
     }
 
     @Test fun tallyTotalAndLineJoinWithMiddleDot() {
+        fun cardNumbered(number: String) =
+            (BarcodeParser.parse(ProviderId.LIDL, number, "4242") as CardValidationResult.Valid).card
         val tally = SessionTally.EMPTY
             .add(BalanceParser.parse(card, "12,34 €"))
-            .add(BalanceParser.parse(card, "50,00 €"))
-            .add(BalanceParser.parse(card, "25 €"))
+            .add(BalanceParser.parse(cardNumbered("999999999999999999"), "50,00 €"))
+            .add(BalanceParser.parse(cardNumbered("888888888888888888"), "25 €"))
         assertEquals("62,34 €", ResultFormatting.total(tally, Locale.GERMANY))
         assertEquals("€62.34", ResultFormatting.total(tally, Locale.US))
         assertEquals("3 cards · €62.34 · 1 unreadable", ResultFormatting.tallyLine("3 cards", "€62.34", "1 unreadable"))

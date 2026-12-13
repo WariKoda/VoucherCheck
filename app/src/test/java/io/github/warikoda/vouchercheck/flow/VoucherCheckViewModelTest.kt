@@ -3,12 +3,14 @@ package io.github.warikoda.vouchercheck.flow
 import io.github.warikoda.vouchercheck.card.BarcodeParser
 import io.github.warikoda.vouchercheck.card.CardValidationResult
 import io.github.warikoda.vouchercheck.provider.ProviderId
+import io.github.warikoda.vouchercheck.result.MoneyAmount
 import org.junit.Assert.*
 import org.junit.Test
 
 class VoucherCheckViewModelTest {
     private val id = ProviderId.LIDL
     private val capture = (BarcodeParser.parse(id, "013900000000000043", "4242") as CardValidationResult.Valid).card
+    private val otherCapture = (BarcodeParser.parse(id, "999999999999999999", "0000") as CardValidationResult.Valid).card
 
     @Test fun nextCardKeepsSessionAndResultsOnlyRetainMask() {
         var wipes = 0
@@ -25,7 +27,7 @@ class VoucherCheckViewModelTest {
         assertFalse(result.toString().contains("4242"))
         model.scanNext()
         assertEquals(AppRoute.Scanner(id), model.state.value.route)
-        model.captured(capture)
+        model.captured(otherCapture)
         model.resultReceived((model.state.value.route as AppRoute.Check).checkId, "unknown amount")
         assertEquals(2, model.state.value.tally.cardCount)
         assertEquals(1234L, model.state.value.tally.totalCents)
@@ -44,7 +46,7 @@ class VoucherCheckViewModelTest {
         val firstCheckId = (model.state.value.route as AppRoute.Check).checkId
         assertTrue(model.resultReceived(firstCheckId, "12,34 €"))
         model.scanNext()
-        model.captured(capture)
+        model.captured(otherCapture)
         val secondCheckId = (model.state.value.route as AppRoute.Check).checkId
         assertFalse(model.resultReceived(firstCheckId, "12,34 €"))
         assertTrue(model.resultReceived(secondCheckId, "1,23 €"))
@@ -66,5 +68,32 @@ class VoucherCheckViewModelTest {
         assertEquals(1, wipes)
         assertTrue(model.back())
         assertFalse(model.back())
+    }
+
+    @Test fun firstResultIsNotFlaggedAsDuplicate() {
+        val model = VoucherCheckViewModel {}
+        model.chooseProvider(id)
+        model.captured(capture)
+        assertTrue(model.resultReceived((model.state.value.route as AppRoute.Check).checkId, "12,34 €"))
+        val result = model.state.value.route as AppRoute.Result
+        assertFalse(result.wasDuplicate)
+        assertNull(result.previousResult)
+    }
+
+    @Test fun rescanningTheSameCardUpdatesTheEntryAndFlagsTheDuplicate() {
+        val model = VoucherCheckViewModel {}
+        model.chooseProvider(id)
+        model.captured(capture)
+        model.resultReceived((model.state.value.route as AppRoute.Check).checkId, "12,34 €")
+        model.scanNext()
+        model.captured(capture)
+        assertTrue(model.resultReceived((model.state.value.route as AppRoute.Check).checkId, "5,00 €"))
+
+        val result = model.state.value.route as AppRoute.Result
+        assertTrue(result.wasDuplicate)
+        assertEquals(MoneyAmount(1234), result.previousResult?.amount)
+        assertEquals(MoneyAmount(500), result.balance.amount)
+        assertEquals(1, model.state.value.tally.cardCount)
+        assertEquals(500L, model.state.value.tally.totalCents)
     }
 }

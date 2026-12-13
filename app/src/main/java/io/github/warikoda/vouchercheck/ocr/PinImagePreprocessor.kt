@@ -2,9 +2,9 @@
 package io.github.warikoda.vouchercheck.ocr
 
 import java.nio.ByteBuffer
-import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 /** 8-bit grayscale image, row-major, no row padding. */
 class GrayImage(val width: Int, val height: Int, val pixels: ByteArray) {
@@ -30,14 +30,20 @@ class GrayImage(val width: Int, val height: Int, val pixels: ByteArray) {
 
 /**
  * Pixel-buffer transforms that turn a camera luma crop into a binarized, dark-on-light image for
- * Tesseract. Dot-matrix and scratch-off digits sit on uneven, reflective backgrounds, so a global
- * threshold fails and the threshold adapts to the local mean instead.
+ * Tesseract. Scratch-off PINs sit on uneven, reflective foil. [prepareDarkInk] keeps only clearly
+ * dark ink and so drops mid-tone foil residue; [prepare] thresholds against the local mean instead
+ * and survives faint or uneven ink at the cost of more speckle, which component cleanup removes.
  */
 object PinImagePreprocessor {
     const val TARGET_HEIGHT_PX = 96
-    const val MAX_UPSCALE = 4
     const val BORDER_PX = 10
-    const val DEFAULT_SENSITIVITY = 0.15f
+    const val DEFAULT_SENSITIVITY = 0.36f
+    const val DARK_INK_THRESHOLD = 95
+    private const val MIN_COMPONENT_HEIGHT_PX = 10
+    private const val MIN_COMPONENT_HEIGHT_RATIO = 0.55f
+    private const val MAX_COMPONENT_ASPECT = 3.5f
+    private const val MIN_SURVIVING_INK_RATIO = 0.15f
+    private const val BLACK: Byte = 0
     private const val WHITE: Byte = -1
 
     /**
@@ -103,19 +109,20 @@ object PinImagePreprocessor {
         return GrayImage(outWidth, outHeight, out)
     }
 
-    fun upscale(image: GrayImage, factor: Int): GrayImage {
-        require(factor >= 1) { "factor must be >= 1: $factor" }
-        if (factor == 1) return image
-        val outWidth = image.width * factor
-        val outHeight = image.height * factor
+    /** Bilinear resize; used both to enlarge small crops and to shrink large ones. */
+    fun resize(image: GrayImage, outWidth: Int, outHeight: Int): GrayImage {
+        require(outWidth > 0 && outHeight > 0) { "Output size must be positive: ${outWidth}x$outHeight" }
+        if (outWidth == image.width && outHeight == image.height) return image
+        val scaleX = image.width.toFloat() / outWidth
+        val scaleY = image.height.toFloat() / outHeight
         val out = ByteArray(outWidth * outHeight)
         for (dy in 0 until outHeight) {
-            val fy = ((dy + 0.5f) / factor - 0.5f).coerceIn(0f, (image.height - 1).toFloat())
+            val fy = ((dy + 0.5f) * scaleY - 0.5f).coerceIn(0f, (image.height - 1).toFloat())
             val y0 = fy.toInt()
             val y1 = min(y0 + 1, image.height - 1)
             val wy = fy - y0
             for (dx in 0 until outWidth) {
-                val fx = ((dx + 0.5f) / factor - 0.5f).coerceIn(0f, (image.width - 1).toFloat())
+                val fx = ((dx + 0.5f) * scaleX - 0.5f).coerceIn(0f, (image.width - 1).toFloat())
                 val x0 = fx.toInt()
                 val x1 = min(x0 + 1, image.width - 1)
                 val wx = fx - x0
@@ -125,6 +132,13 @@ object PinImagePreprocessor {
             }
         }
         return GrayImage(outWidth, outHeight, out)
+    }
+
+    /** Scales to [targetHeight] keeping the aspect ratio, so glyph size reaching Tesseract does not depend on the crop size. */
+    fun resizeToHeight(image: GrayImage, targetHeight: Int = TARGET_HEIGHT_PX): GrayImage {
+        require(targetHeight > 0) { "targetHeight must be positive: $targetHeight" }
+        val width = max(1, (image.width.toFloat() * targetHeight / image.height).roundToInt())
+        return resize(image, width, targetHeight)
     }
 
     /**
@@ -213,6 +227,86 @@ object PinImagePreprocessor {
         return GrayImage(image.width, image.height, ByteArray(image.pixels.size) { (255 - (image.pixels[it].toInt() and 0xFF)).toByte() })
     }
 
+    /** Pixels darker than [threshold] become ink (0), everything else page (255). Expects dark-on-light input. */
+    fun darkInkThreshold(image: GrayImage, threshold: Int = DARK_INK_THRESHOLD): GrayImage {
+        require(threshold in 1..255) { "threshold out of range: $threshold" }
+        return GrayImage(image.width, image.height, ByteArray(image.pixels.size) {
+            if ((image.pixels[it].toInt() and 0xFF) < threshold) BLACK else WHITE
+        })
+    }
+
+    /**
+     * Removes foreground (black) components that cannot be PIN glyphs from a binarized image:
+     * components touching the image border (card edge, neighbouring text), horizontal bars wider
+     * than [MAX_COMPONENT_ASPECT] times their height (underlines), and specks shorter than
+     * [MIN_COMPONENT_HEIGHT_RATIO] of the tallest remaining glyph.
+     *
+     * Dot-matrix digits fall apart into specks, so when cleanup would leave almost none of the ink
+     * the input is returned as is instead of a blank page.
+     */
+    fun cleanComponents(binary: GrayImage): GrayImage {
+        val w = binary.width
+        val h = binary.height
+        val labels = IntArray(w * h)
+        val components = ArrayList<Component>()
+        val stack = IntArray(w * h)
+        for (start in 0 until w * h) {
+            if (binary.pixels[start] != BLACK || labels[start] != 0) continue
+            val id = components.size + 1
+            val component = Component(id)
+            var top = 0
+            stack[top++] = start
+            labels[start] = id
+            while (top > 0) {
+                val index = stack[--top]
+                val x = index % w
+                val y = index / w
+                component.add(x, y)
+                for (ny in max(0, y - 1)..min(h - 1, y + 1)) {
+                    for (nx in max(0, x - 1)..min(w - 1, x + 1)) {
+                        val neighbour = ny * w + nx
+                        if (binary.pixels[neighbour] == BLACK && labels[neighbour] == 0) {
+                            labels[neighbour] = id
+                            stack[top++] = neighbour
+                        }
+                    }
+                }
+            }
+            components += component
+        }
+        if (components.isEmpty()) return binary
+
+        val inside = components.filter { !it.touchesBorder(w, h) && it.width <= it.height * MAX_COMPONENT_ASPECT }
+        val tallest = inside.maxOfOrNull { it.height } ?: 0
+        val minHeight = max(MIN_COMPONENT_HEIGHT_PX, (tallest * MIN_COMPONENT_HEIGHT_RATIO).toInt())
+        val kept = inside.filter { it.height >= minHeight }.map { it.id }.toSet()
+
+        val totalInk = components.sumOf { it.pixels }
+        val keptInk = components.filter { it.id in kept }.sumOf { it.pixels }
+        if (kept.isEmpty() || keptInk < totalInk * MIN_SURVIVING_INK_RATIO) return binary
+
+        return GrayImage(w, h, ByteArray(w * h) { if (labels[it] in kept) BLACK else WHITE })
+    }
+
+    private class Component(val id: Int) {
+        var pixels = 0
+        var minX = Int.MAX_VALUE
+        var maxX = Int.MIN_VALUE
+        var minY = Int.MAX_VALUE
+        var maxY = Int.MIN_VALUE
+        val width get() = maxX - minX + 1
+        val height get() = maxY - minY + 1
+
+        fun add(x: Int, y: Int) {
+            pixels++
+            minX = min(minX, x); maxX = max(maxX, x)
+            minY = min(minY, y); maxY = max(maxY, y)
+        }
+
+        fun touchesBorder(imageWidth: Int, imageHeight: Int) =
+            minX == 0 || minY == 0 || maxX == imageWidth - 1 || maxY == imageHeight - 1
+    }
+
     fun pad(image: GrayImage, border: Int, value: Byte = WHITE): GrayImage {
         require(border >= 0) { "border must be >= 0: $border" }
         if (border == 0) return image
@@ -230,11 +324,15 @@ object PinImagePreprocessor {
         return if (size % 2 == 0) size + 1 else size
     }
 
+    /** Resize, contrast stretch and dark-on-light normalisation shared by both binarization paths. */
+    private fun normalized(crop: GrayImage): GrayImage = ensureDarkOnLight(stretchContrast(resizeToHeight(crop)))
+
+    fun prepareDarkInk(crop: GrayImage): GrayImage =
+        pad(cleanComponents(darkInkThreshold(normalized(crop))), BORDER_PX)
+
     fun prepare(crop: GrayImage): GrayImage {
-        val factor = min(MAX_UPSCALE, max(1, ceil(TARGET_HEIGHT_PX.toFloat() / crop.height).toInt()))
-        val scaled = upscale(crop, factor)
-        val darkOnLight = ensureDarkOnLight(stretchContrast(scaled))
-        val binary = adaptiveThreshold(darkOnLight, defaultWindowSize(darkOnLight.width, darkOnLight.height))
-        return pad(binary, BORDER_PX)
+        val gray = normalized(crop)
+        val binary = adaptiveThreshold(gray, defaultWindowSize(gray.width, gray.height))
+        return pad(cleanComponents(binary), BORDER_PX)
     }
 }

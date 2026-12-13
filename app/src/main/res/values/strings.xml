@@ -22,6 +22,8 @@
     <string name="scanner_barcode_prompt">Point the camera at the barcode.</string>
     <string name="scanner_barcode_locked">Barcode recognized</string>
     <string name="scanner_card_masked">Card %1$s</string>
+    <string name="scanner_duplicate_title">Already checked in this session</string>
+    <string name="scanner_duplicate_body">Card %1$s showed %2$s. Checking it again updates that entry instead of adding it twice.</string>
     <string name="scanner_scan_failure">Scanning ran into a problem. If it keeps happening, enter the card manually.</string>
     <string name="scanner_confirm_number_label">Confirm card number</string>
 
@@ -70,6 +72,7 @@
     <string name="tally_end_session">End session</string>
 
     <string name="check_reload">Reload page</string>
+    <string name="check_fill_again">Fill again</string>
     <string name="check_copy_bar_show">Show copy bar</string>
     <string name="check_copy_bar_hide">Hide copy bar</string>
     <string name="check_grab_result">Grab result</string>
@@ -115,6 +118,9 @@
     <string name="result_amount_unreadable">Amount not recognized</string>
     <string name="result_expiry_label">Valid until</string>
     <string name="result_card_label">Card</string>
+    <string name="result_duplicate_title">Already checked in this session</string>
+    <string name="result_duplicate_body">This card was already in the session total. Its entry was updated and is not counted twice.</string>
+    <string name="result_duplicate_previous">Previous balance: %1$s</string>
     <string name="result_session_title">This session</string>
     <string name="result_scan_next">Scan next</string>
     <string name="result_switch_provider">Switch provider</string>

@@ -85,6 +85,15 @@ class CheckWebViewController(
         }
     }
 
+    /** Fills the form again on demand; a page that is still loading is filled once it reports ready. */
+    fun refill(card: CardData) {
+        check(attached) { "controller is not attached" }
+        check(bridgeAvailable) { "bridge is unavailable for ${provider.id}" }
+        require(card.providerId == provider.id)
+        val proxy = replyProxy
+        if (proxy != null) sendFill(proxy, card) else cardAwaitingFill = card
+    }
+
     fun reload(card: CardData) {
         check(attached) { "controller is not attached" }
         require(card.providerId == provider.id)

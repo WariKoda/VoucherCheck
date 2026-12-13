@@ -12,8 +12,8 @@ package io.github.warikoda.vouchercheck.ocr
  */
 class PinStabilizer(
     private val requiredAgreeingFrames: Int = 2,
-    private val minConfidence: Int = 60,
-    private val strongConfidence: Int = 95,
+    private val minConfidence: Int = 50,
+    private val strongConfidence: Int = 92,
     private val windowSize: Int = 5,
 ) {
     init {

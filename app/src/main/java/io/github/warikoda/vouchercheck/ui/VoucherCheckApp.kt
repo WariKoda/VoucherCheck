@@ -56,6 +56,7 @@ fun VoucherCheckApp(
         is AppRoute.Scanner -> ScannerScreen(
             provider = ProviderRegistry[route.providerId],
             autoPinOcrEnabled = settings.autoPinOcrEnabled,
+            tally = state.tally,
             onCaptured = { card -> viewModel.ifOn<AppRoute.Scanner> { captured(card) } },
             onBack = { viewModel.ifOn<AppRoute.Scanner> { back() } },
             modifier = modifier,
@@ -71,6 +72,8 @@ fun VoucherCheckApp(
         )
         is AppRoute.Result -> ResultScreen(
             result = route.balance,
+            wasDuplicate = route.wasDuplicate,
+            previousResult = route.previousResult,
             tally = state.tally,
             onScanNext = { viewModel.ifOn<AppRoute.Result> { scanNext() } },
             onSwitchProvider = { viewModel.ifOn<AppRoute.Result> { switchProvider() } },

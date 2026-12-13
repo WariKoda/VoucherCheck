@@ -4,6 +4,7 @@ package io.github.warikoda.vouchercheck.ocr
 import java.nio.ByteBuffer
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
@@ -81,21 +82,37 @@ class PinImagePreprocessorTest {
         assertEquals(source, turned)
     }
 
-    @Test fun upscaleKeepsFlatImagesFlatAndScalesDimensions() {
-        val scaled = PinImagePreprocessor.upscale(image(3, 2) { _, _ -> 77 }, 3)
+    @Test fun resizeKeepsFlatImagesFlatAndScalesDimensions() {
+        val scaled = PinImagePreprocessor.resize(image(3, 2) { _, _ -> 77 }, 9, 6)
         assertEquals(9, scaled.width)
         assertEquals(6, scaled.height)
         assertTrue(scaled.pixels.all { (it.toInt() and 0xFF) == 77 })
     }
 
-    @Test fun upscaleInterpolatesBetweenPixels() {
-        val scaled = PinImagePreprocessor.upscale(image(2, 1) { x, _ -> if (x == 0) 0 else 200 }, 2)
+    @Test fun resizeInterpolatesBetweenPixels() {
+        val scaled = PinImagePreprocessor.resize(image(2, 1) { x, _ -> if (x == 0) 0 else 200 }, 4, 1)
         assertEquals(listOf(0, 50, 150, 200), scaled.rows()[0])
     }
 
-    @Test fun upscaleByOneReturnsTheInput() {
+    @Test fun resizeToTheSameSizeReturnsTheInput() {
         val source = image(2, 2) { x, y -> x + y }
-        assertSame(source, PinImagePreprocessor.upscale(source, 1))
+        assertSame(source, PinImagePreprocessor.resize(source, 2, 2))
+    }
+
+    @Test fun resizeToHeightShrinksTallCropsKeepingTheAspectRatio() {
+        val scaled = PinImagePreprocessor.resizeToHeight(image(300, 192) { _, _ -> 50 })
+        assertEquals(PinImagePreprocessor.TARGET_HEIGHT_PX, scaled.height)
+        assertEquals(150, scaled.width)
+    }
+
+    @Test fun resizeToHeightEnlargesSmallCropsKeepingTheAspectRatio() {
+        val scaled = PinImagePreprocessor.resizeToHeight(image(60, 24) { _, _ -> 50 })
+        assertEquals(PinImagePreprocessor.TARGET_HEIGHT_PX, scaled.height)
+        assertEquals(240, scaled.width)
+    }
+
+    @Test fun resizeToHeightNeverCollapsesTheWidth() {
+        assertEquals(1, PinImagePreprocessor.resizeToHeight(image(1, 4000) { _, _ -> 0 }).width)
     }
 
     @Test fun stretchContrastSpreadsANarrowRangeOverTheFullScale() {
@@ -122,7 +139,7 @@ class PinImagePreprocessorTest {
             val background = 120 + x * 2
             if (x in 20..23 && y in 5..24) background - 70 else background
         }
-        val binary = PinImagePreprocessor.adaptiveThreshold(source, 15)
+        val binary = PinImagePreprocessor.adaptiveThreshold(source, 15, sensitivity = 0.15f)
         assertEquals(0, binary[21, 15])
         assertEquals(255, binary[5, 15])
         assertEquals(255, binary[50, 15])
@@ -137,6 +154,68 @@ class PinImagePreprocessorTest {
         assertThrows(IllegalArgumentException::class.java) {
             PinImagePreprocessor.adaptiveThreshold(image(4, 4) { _, _ -> 0 }, 1)
         }
+    }
+
+    @Test fun darkInkThresholdKeepsOnlyClearlyDarkPixels() {
+        val source = image(4, 1) { x, _ -> intArrayOf(0, 94, 95, 255)[x] }
+        assertEquals(listOf(0, 0, 255, 255), PinImagePreprocessor.darkInkThreshold(source).rows()[0])
+    }
+
+    @Test fun darkInkThresholdRejectsOutOfRangeThresholds() {
+        assertThrows(IllegalArgumentException::class.java) { PinImagePreprocessor.darkInkThreshold(image(2, 2) { _, _ -> 0 }, 0) }
+        assertThrows(IllegalArgumentException::class.java) { PinImagePreprocessor.darkInkThreshold(image(2, 2) { _, _ -> 0 }, 256) }
+    }
+
+    /** White page with black boxes given as (x range, y range) pairs. */
+    private fun page(width: Int, height: Int, vararg boxes: Pair<IntRange, IntRange>) =
+        image(width, height) { x, y -> if (boxes.any { x in it.first && y in it.second }) 0 else 255 }
+
+    private fun GrayImage.isInk(x: Int, y: Int) = this[x, y] == 0
+
+    @Test fun cleanComponentsKeepsGlyphsAndDropsComponentsTouchingTheBorder() {
+        val cleaned = PinImagePreprocessor.cleanComponents(
+            page(60, 40, (20..27) to (8..30), (0..5) to (10..16)),
+        )
+        assertTrue(cleaned.isInk(23, 20))
+        assertFalse(cleaned.isInk(2, 12))
+    }
+
+    @Test fun cleanComponentsDropsSpecksShorterThanHalfTheTallestGlyph() {
+        val cleaned = PinImagePreprocessor.cleanComponents(
+            page(80, 60, (10..17) to (10..40), (30..37) to (10..40), (50..52) to (20..22)),
+        )
+        assertTrue(cleaned.isInk(13, 25))
+        assertTrue(cleaned.isInk(33, 25))
+        assertFalse(cleaned.isInk(51, 21))
+    }
+
+    @Test fun cleanComponentsDropsHorizontalUnderlines() {
+        val cleaned = PinImagePreprocessor.cleanComponents(
+            page(80, 60, (10..17) to (5..40), (30..37) to (5..40), (5..70) to (45..48)),
+        )
+        assertTrue(cleaned.isInk(13, 20))
+        assertFalse(cleaned.isInk(40, 46))
+    }
+
+    @Test fun cleanComponentsKeepsDiagonallyConnectedStrokesTogether() {
+        val diagonal = image(40, 40) { x, y -> if (x in 5..30 && (x - 5 - (y - 5)).let { it in -1..1 } && y in 5..30) 0 else 255 }
+        val cleaned = PinImagePreprocessor.cleanComponents(diagonal)
+        assertEquals(diagonal, cleaned)
+    }
+
+    @Test fun cleanComponentsFallsBackToTheInputWhenNothingWouldSurvive() {
+        val dots = page(60, 40, (10..13) to (10..13), (25..28) to (10..13), (40..43) to (10..13))
+        assertEquals(dots, PinImagePreprocessor.cleanComponents(dots))
+    }
+
+    @Test fun cleanComponentsFallsBackWhenAnOutsizedBorderBlobWasMostOfTheInk() {
+        val source = page(80, 60, (0..79) to (0..40), (30..32) to (45..50))
+        assertEquals(source, PinImagePreprocessor.cleanComponents(source))
+    }
+
+    @Test fun cleanComponentsLeavesABlankPageAlone() {
+        val blank = page(20, 20)
+        assertSame(blank, PinImagePreprocessor.cleanComponents(blank))
     }
 
     @Test fun lightTextOnDarkBackgroundIsInverted() {
@@ -168,25 +247,89 @@ class PinImagePreprocessorTest {
         assertTrue(large >= 15)
     }
 
-    @Test fun prepareProducesABinaryPaddedDarkOnLightImage() {
-        val source = image(120, 50) { x, y ->
-            val stroke = (x in 30..36 || x in 60..66) && y in 10..40
-            if (stroke) 40 else 190
-        }
+    private val border = PinImagePreprocessor.BORDER_PX
+    private val targetHeight = PinImagePreprocessor.TARGET_HEIGHT_PX
+
+    private fun GrayImage.inkPixels() = pixels.count { it.toInt() == 0 }
+
+    private fun assertBinary(image: GrayImage) =
+        assertTrue(image.pixels.all { (it.toInt() and 0xFF) == 0 || (it.toInt() and 0xFF) == 255 })
+
+    @Test fun prepareNormalizesTallCropsDownToTheTargetHeight() {
+        val source = image(240, 192) { x, y -> if ((x in 60..72 || x in 120..132) && y in 30..150) 40 else 190 }
         val prepared = PinImagePreprocessor.prepare(source)
-        assertEquals(120 * 2 + 2 * PinImagePreprocessor.BORDER_PX, prepared.width)
-        assertEquals(50 * 2 + 2 * PinImagePreprocessor.BORDER_PX, prepared.height)
-        assertTrue(prepared.pixels.all { (it.toInt() and 0xFF) == 0 || (it.toInt() and 0xFF) == 255 })
+        assertEquals(120 + 2 * border, prepared.width)
+        assertEquals(targetHeight + 2 * border, prepared.height)
+        assertBinary(prepared)
+        assertTrue(prepared.isInk(33 + border, 48 + border))
+    }
+
+    @Test fun prepareNormalizesSmallCropsUpToTheTargetHeight() {
+        val source = image(60, 24) { x, y -> if ((x in 15..18 || x in 30..33) && y in 4..20) 40 else 190 }
+        val prepared = PinImagePreprocessor.prepare(source)
+        assertEquals(240 + 2 * border, prepared.width)
+        assertEquals(targetHeight + 2 * border, prepared.height)
+        assertTrue(prepared.isInk(16 * 4 + border, 48 + border))
+    }
+
+    @Test fun prepareProducesABinaryPaddedDarkOnLightImage() {
+        val source = image(120, 50) { x, y -> if ((x in 30..36 || x in 60..66) && y in 10..40) 40 else 190 }
+        val prepared = PinImagePreprocessor.prepare(source)
+        assertEquals(230 + 2 * border, prepared.width)
+        assertEquals(targetHeight + 2 * border, prepared.height)
+        assertBinary(prepared)
         assertEquals(255, prepared[0, 0])
-        assertEquals(0, prepared[(33 * 2) + PinImagePreprocessor.BORDER_PX, 50 + PinImagePreprocessor.BORDER_PX])
+        assertTrue(prepared.isInk(63 + border, 48 + border))
     }
 
     @Test fun prepareInvertsLightStrokesOnDarkBackground() {
         val source = image(120, 120) { x, y -> if ((x in 30..36 || x in 60..66) && y in 10..100) 220 else 30 }
         val prepared = PinImagePreprocessor.prepare(source)
-        val black = prepared.pixels.count { it.toInt() == 0 }
-        assertTrue("text must be the black minority", black * 2 < prepared.pixels.size)
-        assertEquals(0, prepared[33 + PinImagePreprocessor.BORDER_PX, 55 + PinImagePreprocessor.BORDER_PX])
+        assertTrue("text must be the black minority", prepared.inkPixels() * 2 < prepared.pixels.size)
+        assertTrue(prepared.isInk(26 + border, 44 + border))
+    }
+
+    @Test fun prepareDropsAnUnderlineThatTheAdaptiveThresholdPicksUp() {
+        val source = image(160, 96) { x, y ->
+            when {
+                (x in 30..40 || x in 70..80) && y in 12..70 -> 40
+                x in 10..150 && y in 80..84 -> 40
+                else -> 190
+            }
+        }
+        val prepared = PinImagePreprocessor.prepare(source)
+        assertTrue(prepared.isInk(35 + border, 40 + border))
+        assertFalse(prepared.isInk(120 + border, 82 + border))
+    }
+
+    @Test fun prepareKeepsDotMatrixInkInsteadOfReturningABlankPage() {
+        val dots = image(120, 96) { x, y -> if (x % 20 in 8..12 && y % 20 in 8..12 && x in 20..100 && y in 20..80) 40 else 190 }
+        val prepared = PinImagePreprocessor.prepare(dots)
+        assertTrue("fallback must keep the dots", prepared.inkPixels() > 0)
+    }
+
+    @Test fun prepareDarkInkIgnoresMidToneScratchFoilResidue() {
+        val source = image(120, 96) { x, y ->
+            when {
+                (x in 20..28 || x in 50..58) && y in 20..76 -> 30
+                x in 80..100 && y in 30..60 -> 150
+                else -> 210
+            }
+        }
+        val prepared = PinImagePreprocessor.prepareDarkInk(source)
+        assertEquals(120 + 2 * border, prepared.width)
+        assertEquals(targetHeight + 2 * border, prepared.height)
+        assertBinary(prepared)
+        assertTrue(prepared.isInk(24 + border, 48 + border))
+        assertTrue(prepared.isInk(54 + border, 48 + border))
+        assertFalse("foil residue must not become ink", prepared.isInk(90 + border, 45 + border))
+    }
+
+    @Test fun prepareDarkInkInvertsLightPrintOnDarkCards() {
+        val source = image(120, 96) { x, y -> if ((x in 30..38 || x in 60..68) && y in 15..80) 230 else 20 }
+        val prepared = PinImagePreprocessor.prepareDarkInk(source)
+        assertTrue("text must be the black minority", prepared.inkPixels() * 2 < prepared.pixels.size)
+        assertTrue(prepared.isInk(34 + border, 48 + border))
     }
 
     @Test fun grayImageConvertsToOpaqueArgb() {

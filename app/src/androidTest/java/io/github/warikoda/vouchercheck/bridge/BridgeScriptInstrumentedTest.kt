@@ -172,6 +172,36 @@ class BridgeScriptInstrumentedTest {
         assertTrue(seen.none { it is PageMessage.ResultDetected || it is PageMessage.ErrorDetected })
     }
 
+    @Test fun hydrationThatMountsFreshEmptyInputsIsRecoveredAfterTheFill() {
+        openFixture(ProviderId.LIDL, "lidl_like.html?hydrate=1")
+        await<PageMessage.Ready>()
+
+        send(BridgeScriptFactory.fillCommand(provider(ProviderId.LIDL, "lidl_like.html?hydrate=1"), lidlCard))
+        await<PageMessage.Filled>()
+
+        awaitText("String(window.__fixture.hydrations)", "1")
+        // The fixture's own synthetic input events must not count as a user edit that cancels the recovery.
+        awaitText("window.__fixture.model.card", LIDL_NUMBER)
+        awaitText("window.__fixture.model.pin", LIDL_PIN)
+        assertEquals(LIDL_NUMBER, text("document.querySelector('.AGiftyBalanceCheck__input-card-number input').value"))
+        assertEquals(LIDL_PIN, text("document.querySelector('.AGiftyBalanceCheck__input-pin input').value"))
+    }
+
+    @Test fun identicalBalanceIsReportedAgainOnceTheOldResultHasDisappeared() {
+        openFixture(ProviderId.LIDL, "lidl_like.html?prefilled=1&rerender=1")
+        await<PageMessage.Ready>()
+        send(BridgeScriptFactory.fillCommand(provider(ProviderId.LIDL, "lidl_like.html?prefilled=1&rerender=1"), lidlCard))
+        await<PageMessage.Filled>()
+        assertNoMessage<PageMessage.ResultDetected>(forMs = 500)
+
+        humanClicks("#check")
+
+        assertEquals(
+            PageMessage.ResultDetected("12,34 €", "Aktiv", "31.12.2027", ResultTrigger.MUTATION),
+            await<PageMessage.ResultDetected>(),
+        )
+    }
+
     private val lidlCard = CardData(ProviderId.LIDL, LIDL_NUMBER, null, LIDL_PIN)
     private val edekaCard = CardData(ProviderId.EDEKA, "123456", "12345678901234", "4242")
 
@@ -210,11 +240,23 @@ class BridgeScriptInstrumentedTest {
         instrumentation.runOnMainSync { proxy.postMessage(command) }
     }
 
-    private fun humanClicksVerify() {
+    private fun humanClicksVerify() = humanClicks(".verify-button")
+
+    private fun humanClicks(selector: String) {
         evaluate(
-            "document.querySelector('.verify-button').dispatchEvent(" +
+            "document.querySelector('$selector').dispatchEvent(" +
                 "new MouseEvent('click', {bubbles: true, cancelable: true, view: window}))",
         )
+    }
+
+    private fun awaitText(script: String, expected: String, timeoutMs: Long = 8_000) {
+        val deadline = SystemClock.elapsedRealtime() + timeoutMs
+        var actual = text(script)
+        while (actual != expected && SystemClock.elapsedRealtime() < deadline) {
+            SystemClock.sleep(100)
+            actual = text(script)
+        }
+        assertEquals(script, expected, actual)
     }
 
     private inline fun <reified T : PageMessage> await(timeoutMs: Long = 10_000): T {

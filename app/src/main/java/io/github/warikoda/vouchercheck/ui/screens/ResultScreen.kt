@@ -45,6 +45,8 @@ import io.github.warikoda.vouchercheck.ui.theme.tabular
 @Composable
 fun ResultScreen(
     result: BalanceResult,
+    wasDuplicate: Boolean,
+    previousResult: BalanceResult?,
     tally: SessionTally,
     onScanNext: () -> Unit,
     onSwitchProvider: () -> Unit,
@@ -92,8 +94,31 @@ fun ResultScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            if (wasDuplicate) DuplicateBanner(previousResult, locale)
             BalanceCard(result, locale)
             SessionCard(tally, onEndSession, locale)
+        }
+    }
+}
+
+@Composable
+private fun DuplicateBanner(previous: BalanceResult?, locale: java.util.Locale) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        ),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(R.string.result_duplicate_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.result_duplicate_body), style = MaterialTheme.typography.bodyMedium)
+            previous?.let {
+                Text(
+                    stringResource(R.string.result_duplicate_previous, ResultFormatting.balance(it, locale)),
+                    style = MaterialTheme.typography.bodyMedium.tabular(),
+                )
+            }
         }
     }
 }

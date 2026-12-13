@@ -21,10 +21,10 @@ class PinRoiMapperTest {
 
     @Test fun aboveBarcodeRightPutsPinAboveTheRightHalfOfTheBarcode() {
         val roi = PinRoiMapper.map(ScanLayoutSpec.ABOVE_BARCODE_RIGHT, corners(200f, 400f, 800f, 440f), 1000, 800)!!
-        assertNear(565, roi.rect.left, "left")
-        assertNear(230, roi.rect.top, "top")
-        assertNear(800, roi.rect.right, "right")
-        assertNear(338, roi.rect.bottom, "bottom")
+        assertNear(634, roi.rect.left, "left")
+        assertNear(275, roi.rect.top, "top")
+        assertNear(816, roi.rect.right, "right")
+        assertNear(356, roi.rect.bottom, "bottom")
         assertEquals(0, roi.quarterTurns)
         assertTrue(roi.rect.bottom <= 400)
     }
@@ -42,8 +42,8 @@ class PinRoiMapperTest {
             ImagePoint(800f, 440f), ImagePoint(200f, 440f), ImagePoint(200f, 400f), ImagePoint(800f, 400f),
         )
         val roi = PinRoiMapper.map(ScanLayoutSpec.ABOVE_BARCODE_RIGHT, upsideDown, 1000, 800)!!
-        assertNear(200, roi.rect.left, "left")
-        assertNear(435, roi.rect.right, "right")
+        assertNear(184, roi.rect.left, "left")
+        assertNear(366, roi.rect.right, "right")
         assertTrue("PIN region lies below the upside-down barcode", roi.rect.top > 440 - 5)
         assertEquals(2, roi.quarterTurns)
     }

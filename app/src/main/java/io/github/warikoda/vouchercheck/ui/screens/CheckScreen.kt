@@ -59,6 +59,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import io.github.warikoda.vouchercheck.R
+import io.github.warikoda.vouchercheck.bridge.AutofillState
 import io.github.warikoda.vouchercheck.bridge.CheckPageState
 import io.github.warikoda.vouchercheck.bridge.CheckWebViewController
 import io.github.warikoda.vouchercheck.bridge.PageMessage
@@ -190,6 +191,9 @@ fun CheckScreen(
     ) { innerPadding ->
         Column(Modifier.padding(innerPadding).fillMaxSize()) {
             StatusStrip(status)
+            if (controller?.bridgeAvailable == true && page.autofill != AutofillState.COPY_BAR_ONLY) {
+                FillAgainBar(onClick = { controller?.refill(card) })
+            }
             AnimatedVisibility(copyBarForced || copyBarRequested) {
                 CopyBar(card = card, requiresPin = provider.requiresPin, clipboard = clipboard)
             }

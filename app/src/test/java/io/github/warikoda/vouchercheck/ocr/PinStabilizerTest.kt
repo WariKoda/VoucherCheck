@@ -51,20 +51,20 @@ class PinStabilizerTest {
 
     @Test fun readingsBelowTheMinimumConfidenceNeverCount() {
         val stabilizer = PinStabilizer()
-        assertNull(stabilizer.offer(reading("4242", 59)))
-        assertNull(stabilizer.offer(reading("4242", 59)))
-        assertNull(stabilizer.offer(reading("4242", 60)))
-        assertEquals("4242", stabilizer.offer(reading("4242", 60))!!.digits)
+        assertNull(stabilizer.offer(reading("4242", 49)))
+        assertNull(stabilizer.offer(reading("4242", 49)))
+        assertNull(stabilizer.offer(reading("4242", 50)))
+        assertEquals("4242", stabilizer.offer(reading("4242", 50))!!.digits)
     }
 
     @Test fun veryConfidentReadingLocksImmediately() {
         val stabilizer = PinStabilizer()
-        assertEquals(reading("4242", 96), stabilizer.offer(reading("4242", 96)))
+        assertEquals(reading("4242", 92), stabilizer.offer(reading("4242", 92)))
     }
 
     @Test fun strongReadingJustBelowTheThresholdNeedsAConfirmation() {
         val stabilizer = PinStabilizer()
-        assertNull(stabilizer.offer(reading("4242", 94)))
+        assertNull(stabilizer.offer(reading("4242", 91)))
     }
 
     @Test fun lockHoldsUntilReset() {

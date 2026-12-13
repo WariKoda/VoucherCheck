@@ -42,7 +42,11 @@ class VoucherCheckViewModel(private val wipeWebViewData: () -> Unit) : ViewModel
         val check = current.route as? AppRoute.Check ?: return false
         if (check.checkId != checkId) return false
         val balance = BalanceParser.parse(check.capture, amount, status, expiry)
-        mutableState.value = VoucherCheckState(AppRoute.Result(balance), current.tally.add(balance))
+        val outcome = current.tally.record(balance)
+        mutableState.value = VoucherCheckState(
+            AppRoute.Result(balance, outcome.wasDuplicate, outcome.previousResult),
+            outcome.tally,
+        )
         return true
     }
 

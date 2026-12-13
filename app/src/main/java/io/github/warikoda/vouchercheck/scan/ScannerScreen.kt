@@ -66,6 +66,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -84,6 +85,10 @@ import io.github.warikoda.vouchercheck.ocr.TesseractPinOcrEngine
 import io.github.warikoda.vouchercheck.provider.ProviderConfig
 import io.github.warikoda.vouchercheck.provider.RelativeRect
 import io.github.warikoda.vouchercheck.provider.ScanLayoutSpec
+import io.github.warikoda.vouchercheck.result.BalanceResult
+import io.github.warikoda.vouchercheck.result.CardFingerprint
+import io.github.warikoda.vouchercheck.result.SessionTally
+import io.github.warikoda.vouchercheck.ui.ResultFormatting
 import java.util.concurrent.Executors
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -102,6 +107,7 @@ private enum class OcrStatus { OFF, UNAVAILABLE, STARTING, WAITING_FOR_BARCODE, 
 fun ScannerScreen(
     provider: ProviderConfig,
     autoPinOcrEnabled: Boolean,
+    tally: SessionTally,
     onCaptured: (CardData) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -230,6 +236,10 @@ fun ScannerScreen(
     }
     val validation = BarcodeParser.parse(provider.id, effectiveRaw, pinState?.pin)
     val card = (validation as? CardValidationResult.Valid)?.card?.takeIf { !provider.requiresPin || it.pin != null }
+    // The PIN is irrelevant for spotting a duplicate, so the number is probed on its own.
+    val alreadyChecked = (BarcodeNumberProbe.probe(provider, effectiveRaw) as? NumberProbeResult.Valid)?.number?.let {
+        tally.findByFingerprint(CardFingerprint.of(provider.id, it.number))
+    }
 
     fun enterManualMode() {
         val probed = scannedRaw?.let { BarcodeNumberProbe.probe(provider, it) as? NumberProbeResult.Valid }
@@ -329,6 +339,8 @@ fun ScannerScreen(
                     onEditConfirmed = { scannedRaw = it },
                 )
             }
+
+            if (alreadyChecked != null) DuplicateCardWarning(alreadyChecked)
 
             val pin = pinState
             if (pin != null) {
@@ -551,6 +563,26 @@ private fun BarcodeStatusCard(
                     color = MaterialTheme.colorScheme.error,
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun DuplicateCardWarning(previous: BalanceResult) {
+    val locale = LocalConfiguration.current.locales[0]
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        ),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(R.string.scanner_duplicate_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.scanner_duplicate_body, previous.maskedNumber, ResultFormatting.balance(previous, locale)),
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
     }
 }

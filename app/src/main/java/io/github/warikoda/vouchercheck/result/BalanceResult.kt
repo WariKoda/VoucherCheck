@@ -11,4 +11,5 @@ data class BalanceResult internal constructor(
     val status: CardStatus?,
     val expiry: LocalDate?,
     val unreadableAmount: String?,
+    val fingerprint: String? = null,
 )

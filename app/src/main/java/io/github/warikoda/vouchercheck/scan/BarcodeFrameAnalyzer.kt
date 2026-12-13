@@ -4,6 +4,7 @@ package io.github.warikoda.vouchercheck.scan
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import io.github.warikoda.vouchercheck.ocr.BarcodeCorners
+import io.github.warikoda.vouchercheck.ocr.GrayImage
 import io.github.warikoda.vouchercheck.ocr.ImagePoint
 import io.github.warikoda.vouchercheck.ocr.PinImagePreprocessor
 import io.github.warikoda.vouchercheck.ocr.PinOcrCandidate
@@ -125,7 +126,7 @@ class BarcodeFrameAnalyzer(
                 plane.buffer, plane.rowStride, plane.pixelStride, image.width, image.height, rotation, roi.rect,
             )
             val upright = PinImagePreprocessor.rotateQuarterTurns(crop, roi.quarterTurns)
-            engine.recognize(PinImagePreprocessor.prepare(upright), pinLength).also { clearFailure(ScanFailureKind.PIN_OCR) }
+            recognizeBest(engine, upright, pinLength).also { clearFailure(ScanFailureKind.PIN_OCR) }
         } catch (e: Exception) {
             reportFailure(ScanFailureKind.PIN_OCR)
             return
@@ -135,6 +136,17 @@ class BarcodeFrameAnalyzer(
             pinLocked = true
             onEvent(ScanEvent.PinRead(it))
         }
+    }
+
+    /**
+     * Dark-ink binarization isolates printed digits from mid-tone scratch foil but can lose faint ink;
+     * the adaptive variant covers that. The more confident reading wins.
+     */
+    private fun recognizeBest(engine: TesseractPinOcrEngine, upright: GrayImage, pinLength: Int): PinOcrCandidate? {
+        val darkInk = engine.recognize(PinImagePreprocessor.prepareDarkInk(upright), pinLength)
+        if (darkInk != null && darkInk.meanConfidence >= FALLBACK_CONFIDENCE) return darkInk
+        val adaptive = engine.recognize(PinImagePreprocessor.prepare(upright), pinLength)
+        return listOfNotNull(darkInk, adaptive).maxByOrNull { it.meanConfidence }
     }
 
     private fun clearFailure(kind: ScanFailureKind) {
@@ -155,7 +167,8 @@ class BarcodeFrameAnalyzer(
     )
 
     companion object {
-        private const val OCR_INTERVAL_NANOS = 350_000_000L
+        private const val OCR_INTERVAL_NANOS = 250_000_000L
+        private const val FALLBACK_CONFIDENCE = 60
 
         val SUPPORTED_FORMATS = setOf(
             BarcodeReader.Format.CODE_128,

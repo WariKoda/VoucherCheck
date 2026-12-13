@@ -22,6 +22,8 @@
     <string name="scanner_barcode_prompt">Kamera auf den Barcode richten.</string>
     <string name="scanner_barcode_locked">Barcode erkannt</string>
     <string name="scanner_card_masked">Karte %1$s</string>
+    <string name="scanner_duplicate_title">In dieser Sitzung bereits geprüft</string>
+    <string name="scanner_duplicate_body">Karte %1$s hatte %2$s. Eine erneute Prüfung aktualisiert diesen Eintrag, statt ihn doppelt zu zählen.</string>
     <string name="scanner_scan_failure">Beim Scannen ist ein Problem aufgetreten. Tritt es weiter auf, die Karte manuell eingeben.</string>
     <string name="scanner_confirm_number_label">Kartennummer bestätigen</string>
 
@@ -70,6 +72,7 @@
     <string name="tally_end_session">Sitzung beenden</string>
 
     <string name="check_reload">Seite neu laden</string>
+    <string name="check_fill_again">Nochmal eintragen</string>
     <string name="check_copy_bar_show">Kopierleiste einblenden</string>
     <string name="check_copy_bar_hide">Kopierleiste ausblenden</string>
     <string name="check_grab_result">Ergebnis übernehmen</string>
@@ -115,6 +118,9 @@
     <string name="result_amount_unreadable">Betrag nicht erkannt</string>
     <string name="result_expiry_label">Gültig bis</string>
     <string name="result_card_label">Karte</string>
+    <string name="result_duplicate_title">In dieser Sitzung bereits geprüft</string>
+    <string name="result_duplicate_body">Diese Karte war schon in der Sitzungssumme. Ihr Eintrag wurde aktualisiert und nicht doppelt gezählt.</string>
+    <string name="result_duplicate_previous">Voriges Guthaben: %1$s</string>
     <string name="result_session_title">Diese Sitzung</string>
     <string name="result_scan_next">Nächste Karte scannen</string>
     <string name="result_switch_provider">Händler wechseln</string>

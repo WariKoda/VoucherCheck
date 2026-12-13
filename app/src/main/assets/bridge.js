@@ -11,6 +11,9 @@
 
   const selectors = CONFIG.selectors;
   const SCAN_DELAY_MS = 100;
+  // Server-rendered forms are often hydrated after the fill: the framework then clears the inputs or swaps
+  // the nodes. These passes (ms after the fill) put the values back unless the user has typed meanwhile.
+  const HYDRATION_RECHECK_MS = [350, 900, 1800, 3200];
   // Anti-captcha guard: the bridge never reads, writes or reacts to anything inside these elements.
   const OFF_LIMITS = [
     '[class*="captcha" i]',
@@ -34,6 +37,8 @@
   let lastError = null;
   let lastHref = location.href;
   let scanTimer = null;
+  let hydrationWatch = null;
+  let hydrationTimers = [];
 
   function post(message) {
     bridge.postMessage(JSON.stringify(message));
@@ -77,7 +82,7 @@
   }
 
   function locateFields() {
-    const wanted = selectors.pinField ? selectors.numberFields.concat(selectors.pinField) : selectors.numberFields;
+    const wanted = fieldSelectors();
     const found = [];
     const missing = [];
     wanted.forEach(function (selector) {
@@ -90,6 +95,10 @@
       }
     });
     return { numbers: found.slice(0, selectors.numberFields.length), pin: selectors.pinField ? found[found.length - 1] : null, missing: missing };
+  }
+
+  function fieldSelectors() {
+    return selectors.pinField ? selectors.numberFields.concat(selectors.pinField) : selectors.numberFields;
   }
 
   function setNativeValue(input, value) {
@@ -160,6 +169,54 @@
     return null;
   }
 
+  function cancelHydrationWatch() {
+    hydrationTimers.forEach(clearTimeout);
+    hydrationTimers = [];
+    // Drops the card values from page memory as soon as the watch ends.
+    hydrationWatch = null;
+  }
+
+  function hydrationCheck(pass) {
+    const watch = hydrationWatch;
+    if (!watch) {
+      return;
+    }
+    // Querying again each pass covers nodes that were detached and replaced since the fill.
+    const fields = locateFields();
+    if (fields.missing.length === 0) {
+      fields.numbers.forEach(function (input, index) {
+        if (input.value !== watch.parts[index]) {
+          setNativeValue(input, watch.parts[index]);
+        }
+      });
+      if (fields.pin && typeof watch.pin === "string" && fields.pin.value !== watch.pin) {
+        setNativeValue(fields.pin, watch.pin);
+      }
+    }
+    if (pass === HYDRATION_RECHECK_MS.length - 1) {
+      cancelHydrationWatch();
+    }
+  }
+
+  function startHydrationWatch(parts, pin) {
+    cancelHydrationWatch();
+    hydrationWatch = { parts: parts.slice(), pin: pin };
+    HYDRATION_RECHECK_MS.forEach(function (delay, pass) {
+      hydrationTimers.push(setTimeout(hydrationCheck, delay, pass));
+    });
+  }
+
+  // Only trusted events count: the page's own scripts and this bridge dispatch synthetic ones.
+  function onFieldEdit(event) {
+    if (!hydrationWatch || !event.isTrusted) {
+      return;
+    }
+    const target = event.target;
+    if (target instanceof Element && !isOffLimits(target) && fieldSelectors().some(function (selector) { return target.matches(selector); })) {
+      cancelHydrationWatch();
+    }
+  }
+
   function signature(result) {
     return [result.balance, result.status, result.expiry].join("\u0000");
   }
@@ -189,16 +246,27 @@
     }
   }
 
+  // Once the user has submitted and the old result is gone from the page, the next result may legitimately
+  // show the same figures. A loading indicator alone is no signal: it can coexist with the stale result,
+  // which must not be reported as new.
+  function forgetBaselineWhenResultIsGone() {
+    if (armed && baseline && readStructuredResult() === null) {
+      baseline = null;
+    }
+  }
+
   function scan() {
     scanTimer = null;
     if (location.href !== lastHref) {
       lastHref = location.href;
       readyReported = false;
+      cancelHydrationWatch();
     }
     reportReadiness();
     if (!armed) {
       return;
     }
+    forgetBaselineWhenResultIsGone();
     const result = readStructuredResult();
     if (result && isFresh(result)) {
       armed = false;
@@ -241,6 +309,7 @@
     armed = false;
     lastError = null;
     baseline = readStructuredResult();
+    startHydrationWatch(parts, pin);
     post({ type: "filled", fieldCount: fieldCount });
   }
 
@@ -288,8 +357,14 @@
   document.addEventListener("submit", onUserAction, { capture: true, passive: true });
   window.addEventListener("hashchange", scheduleScan);
   window.addEventListener("popstate", scheduleScan);
+  ["input", "change", "keydown"].forEach(function (type) {
+    document.addEventListener(type, onFieldEdit, { capture: true, passive: true });
+  });
+  window.addEventListener("pagehide", cancelHydrationWatch);
   new MutationObserver(function (records) {
     if (!records.every(isOffLimitsMutation)) {
+      // The debounced scan can miss a result that vanishes and returns within one delay.
+      forgetBaselineWhenResultIsGone();
       scheduleScan();
     }
   }).observe(document, { childList: true, subtree: true, attributes: true, characterData: true });

@@ -21,7 +21,7 @@ object BalanceParser {
         val amount = parseAmount(balance)
         return BalanceResult(
             card.providerId, card.maskedNumber, amount, status?.let(::parseStatus),
-            expiry?.let(::parseExpiry), balance.takeIf { amount == null },
+            expiry?.let(::parseExpiry), balance.takeIf { amount == null }, CardFingerprint.of(card),
         )
     }
 
