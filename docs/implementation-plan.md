@@ -805,7 +805,7 @@ Expected: `BUILD SUCCESSFUL`.
 Verify exact UX contract across all five screens:
 - **Screen 1 (`ProviderListScreen` / Home)**:
   - Top bar: vector logo (`ic_vouchercheck_logo`), title `VoucherCheck`, and Settings gear icon button ONLY. No `+ Add` button, no custom URL dialog, no technical storage subtitle, and no affiliation disclaimer.
-  - Enabled built-in providers listed as large cards (`displayName` + `PIN required` / `No PIN`). Empty state links directly to Settings if all 9 are toggled off.
+  - Enabled built-in providers listed as large cards (`displayName`). Empty state links directly to Settings if all 9 are toggled off.
   - Bottom session tally bar (`<N> cards · <total>` + `End session`) rendered **ONLY when `tally.cardCount > 0`**.
 - **Screen 4 (`ResultScreen`)**:
   - **`FLAG_SECURE` is OFF** (enforced by `SecureWindowPolicy`).

@@ -55,8 +55,6 @@
     <string name="common_close">Close</string>
 
     <string name="home_settings">Settings</string>
-    <string name="home_pin_required">PIN required</string>
-    <string name="home_no_pin">No PIN</string>
     <string name="home_empty_title">No retailers enabled</string>
     <string name="home_empty_body">Turn on at least one retailer in Settings to start checking cards.</string>
     <string name="home_empty_action">Open Settings</string>

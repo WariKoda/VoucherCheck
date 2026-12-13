@@ -120,14 +120,11 @@ private fun ProviderCard(provider: ProviderConfig, onClick: () -> Unit) {
         ) {
             Monogram(provider.displayName)
             Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Text(provider.displayName, style = MaterialTheme.typography.titleMedium)
-                Text(
-                    stringResource(if (provider.requiresPin) R.string.home_pin_required else R.string.home_no_pin),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Text(
+                provider.displayName,
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleMedium,
+            )
             Icon(
                 Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,

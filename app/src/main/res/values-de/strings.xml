@@ -55,8 +55,6 @@
     <string name="common_close">Schließen</string>
 
     <string name="home_settings">Einstellungen</string>
-    <string name="home_pin_required">PIN erforderlich</string>
-    <string name="home_no_pin">Keine PIN</string>
     <string name="home_empty_title">Keine Händler aktiviert</string>
     <string name="home_empty_body">Aktiviere in den Einstellungen mindestens einen Händler, um Karten zu prüfen.</string>
     <string name="home_empty_action">Einstellungen öffnen</string>

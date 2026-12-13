@@ -172,7 +172,7 @@ DataStore Preferences (`app_settings.preferences_pb`) stores only non-sensitive 
 
 1. **Screen 1 — `ProviderListScreen` (Home)**:
    - Top bar displays the vector app logo, the title `VoucherCheck`, and a Settings gear button only. No `+ Add` button, no technical storage subtitle, and no affiliation disclaimer on this screen.
-   - List of enabled built-in providers (large cards showing retailer name and `PIN required` / `No PIN`). If the user disables all 9 providers in Settings, an empty-state message directs them to Settings.
+   - List of enabled built-in providers (large cards showing retailer name). If the user disables all 9 providers in Settings, an empty-state message directs them to Settings.
    - Bottom session tally bar (`<N> cards · <total>` + `End session`) renders **only when `tally.cardCount > 0`** and stays hidden at 0 cards.
 2. **Screen 2 — `ScannerScreen`** (`FLAG_SECURE` when enabled):
    - Top bar with provider name and `Enter manually` action.
