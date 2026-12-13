@@ -1,0 +1,5 @@
+Scan gift card barcodes and read scratched-off PINs with on-device text recognition. VoucherCheck opens the retailer's balance-check page so you can solve any CAPTCHA and submit the form yourself. Card numbers and PINs are kept in memory during the session.
+
+Retailers: Lidl, ALDI Süd, ALDI Nord (gift cards and shopping vouchers), EDEKA, Budni, dm, Woolworth, Action, and Müller.
+
+Balance checks require a connection to the retailer's website. Not affiliated with any listed retailer.

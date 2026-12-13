@@ -1,0 +1,1 @@
+First release. Scan gift cards and check balances on retailer websites.

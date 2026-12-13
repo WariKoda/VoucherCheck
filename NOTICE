@@ -1,0 +1,11 @@
+VoucherCheck is licensed under the GNU General Public License, version 3 or later.
+
+Third-party projects used by VoucherCheck:
+
+- zxing-cpp (Apache License 2.0) — https://github.com/zxing-cpp/zxing-cpp
+- Tesseract4Android (Apache License 2.0) — https://github.com/adaptech-cz/Tesseract4Android
+  Its native dependencies include Tesseract, Leptonica, libjpeg, and libpng.
+- tessdata_fast (Apache License 2.0) — https://github.com/tesseract-ocr/tessdata_fast
+- AndroidX, including CameraX (Apache License 2.0) — https://github.com/androidx/androidx
+
+See the respective upstream projects for copyright and license notices.

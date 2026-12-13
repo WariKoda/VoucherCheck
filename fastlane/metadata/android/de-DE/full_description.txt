@@ -1,0 +1,5 @@
+Scanne die Barcodes von Geschenkkarten und lies freigerubbelte PINs mit der Texterkennung auf dem Gerät ein. VoucherCheck öffnet die Guthabenseite des Händlers. Du löst dort ein eventuelles CAPTCHA und sendest das Formular selbst ab. Kartennummern und PINs bleiben für die Sitzung im Arbeitsspeicher.
+
+Händler: Lidl, ALDI Süd, ALDI Nord (Geschenkkarten und Einkaufsgutscheine), EDEKA, Budni, dm, Woolworth, Action und Müller.
+
+Zur Guthabenabfrage ist eine Verbindung zur Händlerseite erforderlich. Nicht mit den genannten Händlern verbunden.

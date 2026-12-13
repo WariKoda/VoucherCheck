@@ -5,6 +5,7 @@ key.properties
 *.pk8
 *.pem
 .gradle/
+.kotlin/
 build/
 app/build/
 local.properties

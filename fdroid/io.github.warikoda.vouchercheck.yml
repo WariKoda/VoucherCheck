@@ -1,0 +1,23 @@
+AntiFeatures:
+  NonFreeNet:
+    en-US: Checks gift card balances on the retailers' websites.
+    de-DE: Fragt Guthaben auf den Webseiten der Händler ab.
+Categories:
+  - Finance Manager
+License: GPL-3.0-or-later
+SourceCode: https://github.com/WariKoda/VoucherCheck
+IssueTracker: https://github.com/WariKoda/VoucherCheck/issues
+AutoName: VoucherCheck
+RepoType: git
+Repo: https://github.com/WariKoda/VoucherCheck.git
+Builds:
+  - versionName: 1.0.0
+    versionCode: 1
+    commit: v1.0.0
+    subdir: app
+    gradle:
+      - yes
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.0.0
+CurrentVersionCode: 1
