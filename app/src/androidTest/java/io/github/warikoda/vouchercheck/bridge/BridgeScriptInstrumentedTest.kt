@@ -202,6 +202,21 @@ class BridgeScriptInstrumentedTest {
         )
     }
 
+    @Test fun autofillDispatchesFocusEventsAfterDomContentLoaded() {
+        openFixture(ProviderId.LIDL, "lidl_like.html?instrument=1")
+        await<PageMessage.Ready>()
+
+        send(BridgeScriptFactory.fillCommand(provider(ProviderId.LIDL, "lidl_like.html?instrument=1"), lidlCard))
+        await<PageMessage.Filled>()
+
+        val fixture = fixture()
+        assertTrue("expected >= 2 bubbling focusin events", fixture.getValue("bubbledFocusIns").jsonPrimitive.int >= 2)
+        assertTrue("expected >= 2 bubbling focusout events", fixture.getValue("bubbledFocusOuts").jsonPrimitive.int >= 2)
+        assertEquals(1, fixture.getValue("formFocusinBeforeClick").jsonPrimitive.int)
+        assertEquals(0, fixture.getValue("checkClicks").jsonPrimitive.int)
+        assertEquals(0, fixture.getValue("submits").jsonPrimitive.int)
+    }
+
     private val lidlCard = CardData(ProviderId.LIDL, LIDL_NUMBER, null, LIDL_PIN)
     private val edekaCard = CardData(ProviderId.EDEKA, "123456", "12345678901234", "4242")
 

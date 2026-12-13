@@ -8,9 +8,11 @@
 </head>
 <body>
 <div class="AGiftyBalanceCheck" id="widget">
-  <div id="fields"></div>
-  <div class="frc-captcha AGiftyBalanceCheck__frcCaptcha" data-sitekey="synthetic"></div>
-  <button type="button" class="ods-button--primary" id="check">JETZT ABFRAGEN</button>
+  <form id="balance-form">
+    <div id="fields"></div>
+    <div class="frc-captcha AGiftyBalanceCheck__frcCaptcha" data-sitekey="synthetic"></div>
+    <button type="button" class="ods-button--primary" id="check">JETZT ABFRAGEN</button>
+  </form>
   <div class="AGiftyBalanceCheck__alert-error-validation AGiftyBalanceCheck--hidden">Ungültige Kartennummer oder PIN</div>
   <div class="AGiftyBalanceCheck__results AGiftyBalanceCheck--hidden" id="results">
     <div class="AGiftyBalanceCheck__result-balance"><span class="AGiftyBalanceCheck__result_value">12,34 €</span></div>
@@ -25,6 +27,9 @@
     model: { card: "", pin: "" },
     bubbledInputs: 0,
     bubbledChanges: 0,
+    bubbledFocusIns: 0,
+    bubbledFocusOuts: 0,
+    formFocusinBeforeClick: 0,
     directAssignments: 0,
     checkClicks: 0,
     submits: 0,
@@ -34,7 +39,16 @@
 
   document.addEventListener("input", function () { fixture.bubbledInputs++; });
   document.addEventListener("change", function () { fixture.bubbledChanges++; });
+  document.addEventListener("focusin", function () { fixture.bubbledFocusIns++; });
+  document.addEventListener("focusout", function () { fixture.bubbledFocusOuts++; });
   document.addEventListener("submit", function () { fixture.submits++; });
+  document.addEventListener("DOMContentLoaded", function () {
+    document.getElementById("balance-form").addEventListener("focusin", function () {
+      if (fixture.checkClicks === 0) {
+        fixture.formFocusinBeforeClick++;
+      }
+    }, { once: true });
+  });
 
   function bind(input, key) {
     // Vue v-model reads event.target.value from the input event.

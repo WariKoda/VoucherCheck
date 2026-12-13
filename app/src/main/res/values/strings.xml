@@ -74,21 +74,16 @@
     <string name="check_copy_bar_show">Show copy bar</string>
     <string name="check_copy_bar_hide">Hide copy bar</string>
     <string name="check_grab_result">Grab result</string>
-    <string name="check_enter_manually">Enter manually</string>
-    <string name="check_status_loading">Loading page … %1$d%%</string>
-    <string name="check_status_ready">Page loaded. Waiting for the form …</string>
-    <string name="check_status_filled">Card filled in. Solve the CAPTCHA and submit on the page.</string>
+    <string name="check_enter_manually">Manual</string>
     <string name="check_status_missing_fields">The form was not found. Use the copy bar below.</string>
-    <string name="check_status_no_selectors">This retailer needs manual input. Use the copy bar below.</string>
     <string name="check_status_bridge_unavailable">Auto-fill is not available here. Use the copy bar below.</string>
     <string name="check_status_grab_empty">No result on the page yet. Submit the form first, then tap Grab result.</string>
     <string name="check_status_portal_error">The retailer page reports: %1$s</string>
     <string name="check_status_load_error">The page could not be loaded: %1$s</string>
 
-    <string name="copy_bar_hint">Tap a button, then paste into the matching field on the page.</string>
-    <string name="copy_part">Copy part %1$d (••••)</string>
-    <string name="copy_card">Copy card (%1$s)</string>
-    <string name="copy_pin">Copy PIN (••••)</string>
+    <string name="copy_part">Part %1$d</string>
+    <string name="copy_card">Card</string>
+    <string name="copy_pin">PIN</string>
     <string name="copy_done">Copied (protected)</string>
 
     <string name="manual_result_title">Enter result manually</string>

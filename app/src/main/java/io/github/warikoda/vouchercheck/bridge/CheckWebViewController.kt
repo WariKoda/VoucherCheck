@@ -77,7 +77,7 @@ class CheckWebViewController(
         cardAwaitingFill = card
         val proxy = replyProxy ?: return
         val currentUrl = webView.url
-        if (needsReturnToCheckUrl(currentUrl, provider.checkUrl)) {
+        if (shouldReloadForNextCard(currentUrl, provider)) {
             if (!isSameDocumentHashChange(currentUrl, provider.checkUrl)) replyProxy = null
             webView.loadUrl(provider.checkUrl)
         } else {
@@ -242,6 +242,9 @@ class CheckWebViewController(
         }
     }
 }
+
+internal fun shouldReloadForNextCard(currentUrl: String?, provider: ProviderConfig): Boolean =
+    provider.reloadOnNextCard || needsReturnToCheckUrl(currentUrl, provider.checkUrl)
 
 internal fun needsReturnToCheckUrl(currentUrl: String?, checkUrl: String): Boolean {
     if (currentUrl.isNullOrBlank() || currentUrl == "about:blank") return false

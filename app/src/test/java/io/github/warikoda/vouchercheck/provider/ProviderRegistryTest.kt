@@ -39,4 +39,10 @@ class ProviderRegistryTest {
         assertTrue("https://aldi-balance.epayworldwide.com" in aldi.allowedOrigins)
         assertEquals("Guthaben", aldi.selectors!!.balanceTable!!.labelText)
     }
+
+    @Test fun lidlVerifiesSelectorsAndReloadsBetweenCards() {
+        val lidl = ProviderRegistry[ProviderId.LIDL]
+        assertEquals(SelectorVerificationState.VERIFIED_LIVE, lidl.verification)
+        assertTrue(lidl.reloadOnNextCard)
+    }
 }

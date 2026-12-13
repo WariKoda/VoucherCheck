@@ -102,10 +102,14 @@
   }
 
   function setNativeValue(input, value) {
+    input.dispatchEvent(new FocusEvent("focus", { bubbles: false }));
+    input.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
     setter.call(input, value);
     input.dispatchEvent(new Event("input", { bubbles: true }));
     input.dispatchEvent(new Event("change", { bubbles: true }));
+    input.dispatchEvent(new FocusEvent("blur", { bubbles: false }));
+    input.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
   }
 
   function readBalance() {
@@ -236,6 +240,9 @@
   }
 
   function reportReadiness() {
+    if (document.readyState === "loading") {
+      return;
+    }
     if (locateFields().missing.length === 0) {
       if (!readyReported) {
         readyReported = true;
@@ -243,6 +250,19 @@
       }
     } else {
       readyReported = false;
+    }
+  }
+
+  function onWindowLoad() {
+    scheduleScan();
+    // Async scripts (such as form focus listeners) can attach between DOMContentLoaded and load.
+    if (!hydrationWatch) {
+      return;
+    }
+    const fields = locateFields();
+    if (fields.numbers.length > 0) {
+      fields.numbers[0].dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+      fields.numbers[0].dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
     }
   }
 
@@ -355,6 +375,8 @@
 
   document.addEventListener("click", onUserAction, { capture: true, passive: true });
   document.addEventListener("submit", onUserAction, { capture: true, passive: true });
+  document.addEventListener("DOMContentLoaded", scheduleScan, { once: true });
+  window.addEventListener("load", onWindowLoad, { once: true });
   window.addEventListener("hashchange", scheduleScan);
   window.addEventListener("popstate", scheduleScan);
   ["input", "change", "keydown"].forEach(function (type) {

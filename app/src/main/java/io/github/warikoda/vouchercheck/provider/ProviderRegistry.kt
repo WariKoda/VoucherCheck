@@ -21,6 +21,8 @@ object ProviderRegistry {
             LIDL, "Lidl", "https://www.lidl.de/c/lidl-geschenkkarten/s10007775",
             NumberFormat.Gs1OrPlain(mapOf("90" to 18, "91" to 20)),
             pinLength = 4, scanLayout = ABOVE_BARCODE_RIGHT,
+            verification = SelectorVerificationState.VERIFIED_LIVE,
+            reloadOnNextCard = true,
             selectors = AutofillSelectors(
                 numberFields = listOf("${LIDL_WIDGET}input-card-number input"),
                 pinField = "${LIDL_WIDGET}input-pin input",

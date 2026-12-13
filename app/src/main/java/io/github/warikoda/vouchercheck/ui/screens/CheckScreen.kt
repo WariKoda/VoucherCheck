@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -96,6 +97,7 @@ fun CheckScreen(
     var manualOpen by remember(route.checkId) { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val noBrowser = stringResource(R.string.external_no_browser)
+    val copiedMessage = stringResource(R.string.copy_done)
     val latestOnResult by rememberUpdatedState(onResult)
     val latestOnStep by rememberUpdatedState(onStepChange)
 
@@ -190,12 +192,22 @@ fun CheckScreen(
         },
     ) { innerPadding ->
         Column(Modifier.padding(innerPadding).fillMaxSize()) {
-            StatusStrip(status)
-            if (controller?.bridgeAvailable == true && page.autofill != AutofillState.COPY_BAR_ONLY) {
-                FillAgainBar(onClick = { controller?.refill(card) })
+            if (status is CheckStatus.Loading) {
+                LinearProgressIndicator(progress = { status.percent / 100f }, modifier = Modifier.fillMaxWidth().height(2.dp))
             }
+            statusMessageOrNull(status)?.let { message -> StatusStrip(status, message) }
             AnimatedVisibility(copyBarForced || copyBarRequested) {
-                CopyBar(card = card, requiresPin = provider.requiresPin, clipboard = clipboard)
+                CopyBar(
+                    card = card,
+                    requiresPin = provider.requiresPin,
+                    clipboard = clipboard,
+                    onCopied = { scope.launch { snackbar.showSnackbar(copiedMessage) } },
+                    onRefill = if (controller?.bridgeAvailable == true && page.autofill != AutofillState.COPY_BAR_ONLY) {
+                        { controller?.refill(card) }
+                    } else {
+                        null
+                    },
+                )
             }
             WebViewHost(webViewHolder.webView, Modifier.weight(1f).fillMaxWidth())
         }
@@ -240,54 +252,58 @@ private fun CheckBottomBar(grabEnabled: Boolean, onGrab: () -> Unit, onEnterManu
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.navigationBars)
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Button(onClick = onGrab, enabled = grabEnabled, modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.check_grab_result), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.check_grab_result),
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             OutlinedButton(onClick = onEnterManually, modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.check_enter_manually), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.check_enter_manually),
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun StatusStrip(status: CheckStatus) {
+private fun StatusStrip(status: CheckStatus, message: String) {
     val colors = MaterialTheme.statusColors
     Surface(
         color = colors.container(status.tone),
         contentColor = colors.content(status.tone),
         modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
     ) {
-        Column {
-            Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Icon(status.tone.icon, contentDescription = null, modifier = Modifier.size(20.dp))
-                Text(statusMessage(status), style = MaterialTheme.typography.bodyMedium)
-            }
-            if (status is CheckStatus.Loading) {
-                LinearProgressIndicator(progress = { status.percent / 100f }, modifier = Modifier.fillMaxWidth())
-            }
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(status.tone.icon, contentDescription = null, modifier = Modifier.size(18.dp))
+            Text(message, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
 @Composable
-private fun statusMessage(status: CheckStatus): String = when (status) {
-    is CheckStatus.Loading -> stringResource(R.string.check_status_loading, status.percent)
-    CheckStatus.PageReady -> stringResource(R.string.check_status_ready)
-    CheckStatus.Filled -> stringResource(R.string.check_status_filled)
-    CheckStatus.MissingFields -> stringResource(R.string.check_status_missing_fields)
-    CheckStatus.NoSelectors -> stringResource(R.string.check_status_no_selectors)
-    CheckStatus.BridgeUnavailable -> stringResource(R.string.check_status_bridge_unavailable)
-    CheckStatus.GrabEmpty -> stringResource(R.string.check_status_grab_empty)
-    is CheckStatus.PortalError -> stringResource(R.string.check_status_portal_error, status.text)
+private fun statusMessageOrNull(status: CheckStatus): String? = when (status) {
     is CheckStatus.LoadError -> stringResource(R.string.check_status_load_error, status.description)
+    is CheckStatus.PortalError -> stringResource(R.string.check_status_portal_error, status.text)
+    CheckStatus.GrabEmpty -> stringResource(R.string.check_status_grab_empty)
+    CheckStatus.MissingFields -> stringResource(R.string.check_status_missing_fields)
+    CheckStatus.BridgeUnavailable -> stringResource(R.string.check_status_bridge_unavailable)
+    is CheckStatus.Loading, CheckStatus.PageReady, CheckStatus.Filled, CheckStatus.NoSelectors -> null
 }
 
 @Composable

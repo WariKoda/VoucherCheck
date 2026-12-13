@@ -73,22 +73,17 @@
     <string name="check_fill_again">Nochmal eintragen</string>
     <string name="check_copy_bar_show">Kopierleiste einblenden</string>
     <string name="check_copy_bar_hide">Kopierleiste ausblenden</string>
-    <string name="check_grab_result">Ergebnis übernehmen</string>
-    <string name="check_enter_manually">Manuell eingeben</string>
-    <string name="check_status_loading">Seite lädt … %1$d%%</string>
-    <string name="check_status_ready">Seite geladen. Warte auf das Formular …</string>
-    <string name="check_status_filled">Karte eingetragen. Löse das CAPTCHA und sende das Formular auf der Seite ab.</string>
+    <string name="check_grab_result">Übernehmen</string>
+    <string name="check_enter_manually">Manuell</string>
     <string name="check_status_missing_fields">Das Formular wurde nicht gefunden. Nutze die Kopierleiste unten.</string>
-    <string name="check_status_no_selectors">Dieser Händler braucht manuelle Eingabe. Nutze die Kopierleiste unten.</string>
     <string name="check_status_bridge_unavailable">Automatisches Ausfüllen ist hier nicht verfügbar. Nutze die Kopierleiste unten.</string>
-    <string name="check_status_grab_empty">Auf der Seite ist noch kein Ergebnis. Sende erst das Formular ab und tippe dann auf „Ergebnis übernehmen“.</string>
+    <string name="check_status_grab_empty">Auf der Seite ist noch kein Ergebnis. Sende erst das Formular ab und tippe dann auf „Übernehmen“.</string>
     <string name="check_status_portal_error">Die Händlerseite meldet: %1$s</string>
     <string name="check_status_load_error">Die Seite konnte nicht geladen werden: %1$s</string>
 
-    <string name="copy_bar_hint">Eine Schaltfläche antippen und dann in das passende Feld auf der Seite einfügen.</string>
-    <string name="copy_part">Teil %1$d kopieren (••••)</string>
-    <string name="copy_card">Karte kopieren (%1$s)</string>
-    <string name="copy_pin">PIN kopieren (••••)</string>
+    <string name="copy_part">Teil %1$d</string>
+    <string name="copy_card">Karte</string>
+    <string name="copy_pin">PIN</string>
     <string name="copy_done">Kopiert (geschützt)</string>
 
     <string name="manual_result_title">Ergebnis manuell eingeben</string>

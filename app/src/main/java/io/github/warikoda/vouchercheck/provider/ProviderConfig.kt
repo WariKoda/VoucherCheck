@@ -16,6 +16,7 @@ data class ProviderConfig internal constructor(
     val verification: SelectorVerificationState = if (selectors == null)
         SelectorVerificationState.COPY_BAR_ONLY else SelectorVerificationState.SELECTORS_UNVERIFIED,
     val thirdPartyCookies: Boolean = false,
+    val reloadOnNextCard: Boolean = false,
     val allowedOrigins: Set<String> = setOf("https://${URI(checkUrl).host}"),
     val numberTextRegion: RelativeRect? = null,
 ) {

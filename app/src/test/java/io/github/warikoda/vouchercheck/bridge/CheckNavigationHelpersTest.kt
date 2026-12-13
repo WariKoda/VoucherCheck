@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.warikoda.vouchercheck.bridge
 
+import io.github.warikoda.vouchercheck.provider.ProviderId
+import io.github.warikoda.vouchercheck.provider.ProviderRegistry
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,5 +31,13 @@ class CheckNavigationHelpersTest {
         assertTrue(needsReturnToCheckUrl("https://www.lidl.de/other", lidlCheckUrl))
         assertTrue(needsReturnToCheckUrl("https://example.org/c/lidl-geschenkkarten/s10007775", lidlCheckUrl))
         assertFalse(isSameDocumentHashChange("https://www.lidl.de/other", lidlCheckUrl))
+    }
+
+    @Test fun shouldReloadForNextCardReloadsWhenConfiguredOrOutsideCheckUrl() {
+        val lidl = ProviderRegistry[ProviderId.LIDL]
+        val edeka = ProviderRegistry[ProviderId.EDEKA]
+        assertTrue(shouldReloadForNextCard(lidlCheckUrl, lidl))
+        assertFalse(shouldReloadForNextCard(edekaCheckUrl, edeka))
+        assertTrue(shouldReloadForNextCard(edekaSaldoUrl, edeka))
     }
 }
