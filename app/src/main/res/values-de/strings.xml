@@ -2,4 +2,51 @@
 <resources>
     <string name="app_name">VoucherCheck</string>
     <string name="placeholder_title">Guthaben von Geschenkkarten prüfen</string>
+
+    <string name="scanner_back">Zurück</string>
+    <string name="scanner_torch">Taschenlampe</string>
+    <string name="scanner_enter_manually">Manuell eingeben</string>
+    <string name="scanner_use_camera">Kamera nutzen</string>
+    <string name="scanner_check_balance">Guthaben prüfen</string>
+
+    <string name="scanner_permission_title">Kamerazugriff</string>
+    <string name="scanner_permission_rationale">VoucherCheck liest Barcode und PIN direkt auf diesem Gerät. Kamerabilder werden weder gespeichert noch übertragen.</string>
+    <string name="scanner_permission_allow">Kamera erlauben</string>
+    <string name="scanner_permission_denied">Der Kamerazugriff wurde abgelehnt. Die Karte lässt sich trotzdem manuell eingeben.</string>
+    <string name="scanner_camera_error">Die Kamera konnte nicht gestartet werden. Karte manuell eingeben.</string>
+
+    <string name="scanner_hint_above_barcode_right">Karte so halten, dass PIN-Feld (oben rechts) und Barcode in den markierten Feldern liegen.</string>
+    <string name="scanner_hint_below_barcode">Karte so halten, dass Barcode und das PIN-Feld darunter in den markierten Feldern liegen.</string>
+    <string name="scanner_hint_free_crop">Barcode in den Rahmen halten und das PIN-Feld in das markierte Feld legen.</string>
+    <string name="scanner_hint_barcode_only">Barcode in den Rahmen halten.</string>
+
+    <string name="scanner_barcode_prompt">Kamera auf den Barcode richten.</string>
+    <string name="scanner_barcode_locked">Barcode erkannt</string>
+    <string name="scanner_card_masked">Karte %1$s</string>
+    <string name="scanner_scan_failure">Beim Scannen ist ein Problem aufgetreten. Tritt es weiter auf, die Karte manuell eingeben.</string>
+    <string name="scanner_confirm_number_label">Kartennummer bestätigen</string>
+
+    <string name="scanner_manual_title">Kartennummer</string>
+    <string name="scanner_manual_number_label">Kartennummer</string>
+    <string name="scanner_manual_part1_label">Teil 1 (%1$d Ziffern)</string>
+    <string name="scanner_manual_part2_label">Teil 2 (%1$d Ziffern)</string>
+    <string name="scanner_manual_error_chars">Enthält nicht erlaubte Zeichen.</string>
+    <string name="scanner_manual_error_prefix">Das ist keine Kartennummer dieses Händlers.</string>
+    <string name="scanner_manual_valid">Kartennummer akzeptiert</string>
+
+    <string name="scanner_pin_title">PIN</string>
+    <string name="scanner_pin_digit_description">PIN-Ziffer %1$d von %2$d: %3$s</string>
+    <string name="scanner_pin_digit_empty">leer</string>
+    <string name="scanner_pin_digit_selected">ausgewählt, die nächste Ziffer ersetzt sie</string>
+    <string name="scanner_pin_tap_hint">Ziffer antippen, um sie zu korrigieren.</string>
+    <string name="scanner_keypad_backspace">Ziffer löschen</string>
+    <string name="scanner_keypad_clear">Leeren</string>
+
+    <string name="scanner_ocr_off">PIN-Autoerkennung ist aus. PIN mit dem Ziffernblock eingeben.</string>
+    <string name="scanner_ocr_unavailable">PIN-Autoerkennung ist nicht verfügbar. PIN mit dem Ziffernblock eingeben.</string>
+    <string name="scanner_ocr_starting">PIN-Autoerkennung startet …</string>
+    <string name="scanner_ocr_waiting">Warten auf den Barcode</string>
+    <string name="scanner_ocr_reading">PIN wird gelesen …</string>
+    <string name="scanner_ocr_suggested">PIN gelesen. Jede Ziffer prüfen.</string>
+    <string name="scanner_ocr_manual">PIN mit dem Ziffernblock eingeben.</string>
 </resources>
