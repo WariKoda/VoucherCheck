@@ -10,7 +10,6 @@ sealed interface ScanEvent {
         override fun toString(): String = "BarcodeStable(•••)"
     }
 
-    /** OCR agreed on a PIN across frames. */
     data class PinRead(val candidate: PinOcrCandidate) : ScanEvent
 
     data class Failure(val kind: ScanFailureKind) : ScanEvent

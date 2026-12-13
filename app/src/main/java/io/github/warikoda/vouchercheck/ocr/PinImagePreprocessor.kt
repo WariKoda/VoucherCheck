@@ -80,7 +80,6 @@ object PinImagePreprocessor {
         return GrayImage(roi.width, roi.height, out)
     }
 
-    /** Rotates clockwise by [turns] * 90 degrees. */
     fun rotateQuarterTurns(image: GrayImage, turns: Int): GrayImage {
         val normalized = Math.floorMod(turns, 4)
         if (normalized == 0) return image
@@ -104,7 +103,6 @@ object PinImagePreprocessor {
         return GrayImage(outWidth, outHeight, out)
     }
 
-    /** Integer bilinear upscale; [factor] 1 returns the input. */
     fun upscale(image: GrayImage, factor: Int): GrayImage {
         require(factor >= 1) { "factor must be >= 1: $factor" }
         if (factor == 1) return image
@@ -232,7 +230,6 @@ object PinImagePreprocessor {
         return if (size % 2 == 0) size + 1 else size
     }
 
-    /** Full pipeline for an upright crop: upscale small crops, stretch contrast, fix polarity, binarize, add a border. */
     fun prepare(crop: GrayImage): GrayImage {
         val factor = min(MAX_UPSCALE, max(1, ceil(TARGET_HEIGHT_PX.toFloat() / crop.height).toInt()))
         val scaled = upscale(crop, factor)

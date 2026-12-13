@@ -25,7 +25,6 @@
     <string name="scanner_scan_failure">Scanning ran into a problem. If it keeps happening, enter the card manually.</string>
     <string name="scanner_confirm_number_label">Confirm card number</string>
 
-    <string name="scanner_manual_title">Card number</string>
     <string name="scanner_manual_number_label">Card number</string>
     <string name="scanner_manual_part1_label">Part 1 (%1$d digits)</string>
     <string name="scanner_manual_part2_label">Part 2 (%1$d digits)</string>
@@ -85,7 +84,6 @@
     <string name="check_status_portal_error">The retailer page reports: %1$s</string>
     <string name="check_status_load_error">The page could not be loaded: %1$s</string>
 
-    <string name="copy_bar_title">Copy bar</string>
     <string name="copy_bar_hint">Tap a button, then paste into the matching field on the page.</string>
     <string name="copy_part">Copy part %1$d (••••)</string>
     <string name="copy_card">Copy card (%1$s)</string>

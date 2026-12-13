@@ -113,4 +113,23 @@ class CheckPageStateTest {
         assertThrows(IllegalArgumentException::class.java) { initial.withProgress(101) }
         assertThrows(IllegalArgumentException::class.java) { initial.withProgress(-1) }
     }
+
+    @Test fun reloadResetsFilledAndErrorStateWhilePreservingCopyBarOnly() {
+        val loaded = initial
+            .withProgress(100)
+            .withMessage(PageMessage.Filled(2), card)
+            .withMessage(PageMessage.ErrorDetected("Portal error"), card)
+            .withMessage(PageMessage.NoResult, card)
+            .withLoadError("Transient error")
+            .forReload()
+        assertEquals(0, loaded.progress)
+        assertFalse(loaded.pageReady)
+        assertEquals(AutofillState.PENDING, loaded.autofill)
+        assertNull(loaded.errorText)
+        assertFalse(loaded.grabFoundNothing)
+        assertNull(loaded.loadError)
+
+        val copyOnly = CheckPageState.initial(ProviderRegistry[ProviderId.ACTION]).forReload()
+        assertEquals(AutofillState.COPY_BAR_ONLY, copyOnly.autofill)
+    }
 }

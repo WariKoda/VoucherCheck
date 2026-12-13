@@ -22,6 +22,7 @@ import io.github.warikoda.vouchercheck.card.CardData
 import io.github.warikoda.vouchercheck.provider.ProviderConfig
 import kotlinx.serialization.SerializationException
 import java.io.ByteArrayInputStream
+import java.net.URI
 
 class CheckWebViewController(
     private val webView: WebView,
@@ -74,7 +75,32 @@ class CheckWebViewController(
         check(bridgeAvailable) { "bridge is unavailable for ${provider.id}" }
         require(card.providerId == provider.id)
         cardAwaitingFill = card
-        replyProxy?.let { sendFill(it, card) }
+        val proxy = replyProxy ?: return
+        val currentUrl = webView.url
+        if (needsReturnToCheckUrl(currentUrl, provider.checkUrl)) {
+            if (!isSameDocumentHashChange(currentUrl, provider.checkUrl)) replyProxy = null
+            webView.loadUrl(provider.checkUrl)
+        } else {
+            sendFill(proxy, card)
+        }
+    }
+
+    fun reload(card: CardData) {
+        check(attached) { "controller is not attached" }
+        require(card.providerId == provider.id)
+        if (bridgeAvailable) cardAwaitingFill = card
+        val currentUrl = webView.url
+        if (needsReturnToCheckUrl(currentUrl, provider.checkUrl)) {
+            if (!isSameDocumentHashChange(currentUrl, provider.checkUrl)) replyProxy = null
+            webView.loadUrl(provider.checkUrl)
+        } else {
+            replyProxy = null
+            if (currentUrl.isNullOrBlank() || currentUrl == "about:blank") {
+                webView.loadUrl(provider.checkUrl)
+            } else {
+                webView.reload()
+            }
+        }
     }
 
     fun grabResult() {
@@ -207,3 +233,26 @@ class CheckWebViewController(
         }
     }
 }
+
+internal fun needsReturnToCheckUrl(currentUrl: String?, checkUrl: String): Boolean {
+    if (currentUrl.isNullOrBlank() || currentUrl == "about:blank") return false
+    val current = runCatching { URI(currentUrl) }.getOrNull() ?: return true
+    val target = runCatching { URI(checkUrl) }.getOrNull() ?: return false
+    val sameOrigin = current.scheme.equals(target.scheme, ignoreCase = true) &&
+        current.host.equals(target.host, ignoreCase = true) &&
+        effectiveUriPort(current) == effectiveUriPort(target)
+    val currentPath = current.path.orEmpty().ifEmpty { "/" }
+    val targetPath = target.path.orEmpty().ifEmpty { "/" }
+    if (!sameOrigin || currentPath != targetPath) return true
+    val targetFragment = target.rawFragment.orEmpty()
+    val currentFragment = current.rawFragment.orEmpty()
+    return targetFragment.isNotEmpty() && currentFragment != targetFragment
+}
+
+internal fun isSameDocumentHashChange(currentUrl: String?, targetUrl: String): Boolean =
+    currentUrl != null &&
+        currentUrl.substringBefore('#') == targetUrl.substringBefore('#') &&
+        currentUrl != targetUrl
+
+private fun effectiveUriPort(uri: URI): Int =
+    if (uri.port != -1) uri.port else if (uri.scheme.equals("https", ignoreCase = true)) 443 else -1

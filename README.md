@@ -5,8 +5,7 @@ one session. The camera reads card barcodes and can recognize PINs on the device
 The app opens the retailer's balance page in a visible WebView. You solve any
 CAPTCHA and submit the retailer's form yourself.
 
-The project is under development. The current Android app is a placeholder for
-the scanner and balance-check flow.
+All five screens (provider selection, on-device barcode & PIN scanner, in-app WebView check with autofill/copy bar, balance result, and settings) are implemented. Live selector and physical-card verification on real retailer portals is pending.
 
 ## Retailers
 

@@ -15,7 +15,6 @@ class BarcodeRepeatFilter(private val requiredRepeats: Int = 2) {
     private var repeats = 0
     private var emitted: String? = null
 
-    /** Returns the newly stable value, or null. */
     fun offer(raw: String?): String? {
         if (raw == null) {
             candidate = null

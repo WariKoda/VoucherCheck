@@ -36,6 +36,15 @@ data class CheckPageState(
 
     fun bridgeUnavailable(): CheckPageState = copy(autofill = AutofillState.COPY_BAR_ONLY)
 
+    fun forReload(): CheckPageState = copy(
+        progress = 0,
+        pageReady = false,
+        autofill = if (autofill == AutofillState.COPY_BAR_ONLY) AutofillState.COPY_BAR_ONLY else AutofillState.PENDING,
+        errorText = null,
+        grabFoundNothing = false,
+        loadError = null,
+    )
+
     fun withMessage(message: PageMessage, card: CardData): CheckPageState {
         if (autofill == AutofillState.COPY_BAR_ONLY) return this
         val base = copy(grabFoundNothing = false)

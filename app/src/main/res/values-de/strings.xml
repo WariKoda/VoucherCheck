@@ -25,7 +25,6 @@
     <string name="scanner_scan_failure">Beim Scannen ist ein Problem aufgetreten. Tritt es weiter auf, die Karte manuell eingeben.</string>
     <string name="scanner_confirm_number_label">Kartennummer bestätigen</string>
 
-    <string name="scanner_manual_title">Kartennummer</string>
     <string name="scanner_manual_number_label">Kartennummer</string>
     <string name="scanner_manual_part1_label">Teil 1 (%1$d Ziffern)</string>
     <string name="scanner_manual_part2_label">Teil 2 (%1$d Ziffern)</string>
@@ -85,7 +84,6 @@
     <string name="check_status_portal_error">Die Händlerseite meldet: %1$s</string>
     <string name="check_status_load_error">Die Seite konnte nicht geladen werden: %1$s</string>
 
-    <string name="copy_bar_title">Kopierleiste</string>
     <string name="copy_bar_hint">Eine Schaltfläche antippen und dann in das passende Feld auf der Seite einfügen.</string>
     <string name="copy_part">Teil %1$d kopieren (••••)</string>
     <string name="copy_card">Karte kopieren (%1$s)</string>

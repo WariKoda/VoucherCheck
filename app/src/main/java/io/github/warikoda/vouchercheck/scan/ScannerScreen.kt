@@ -87,6 +87,7 @@ import io.github.warikoda.vouchercheck.provider.ScanLayoutSpec
 import java.util.concurrent.Executors
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -140,9 +141,18 @@ fun ScannerScreen(
     val wantsOcr = autoPinOcrEnabled && provider.requiresPin && provider.scanLayout != ScanLayoutSpec.NONE
     DisposableEffect(wantsOcr) {
         if (!wantsOcr) return@DisposableEffect onDispose {}
+        var disposed = false
         val job = scope.launch {
             val created = try {
-                withContext(Dispatchers.IO) { TesseractPinOcrEngine.create(context) }
+                withContext(Dispatchers.IO) {
+                    val built = TesseractPinOcrEngine.create(context)
+                    if (!coroutineContext.isActive) {
+                        built.close()
+                        null
+                    } else {
+                        built
+                    }
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -150,9 +160,16 @@ fun ScannerScreen(
             } catch (e: LinkageError) {
                 null
             }
-            if (created == null) ocrFailed = true else engine = created
+            if (disposed) {
+                created?.close()
+            } else if (created == null) {
+                ocrFailed = true
+            } else {
+                engine = created
+            }
         }
         onDispose {
+            disposed = true
             job.cancel()
             engine?.close()
             engine = null
@@ -428,12 +445,15 @@ private fun CameraPreview(
     var camera by remember { mutableStateOf<Camera?>(null) }
 
     DisposableEffect(lifecycleOwner, analyzer) {
+        var disposed = false
         val executor = Executors.newSingleThreadExecutor()
         val providerFuture = ProcessCameraProvider.getInstance(context)
         var cameraProvider: ProcessCameraProvider? = null
         providerFuture.addListener({
+            if (disposed) return@addListener
             try {
                 val bound = providerFuture.get()
+                if (disposed) return@addListener
                 cameraProvider = bound
                 val preview = Preview.Builder().build().also { it.surfaceProvider = previewView.surfaceProvider }
                 val analysis = ImageAnalysis.Builder()
@@ -459,6 +479,7 @@ private fun CameraPreview(
             }
         }, ContextCompat.getMainExecutor(context))
         onDispose {
+            disposed = true
             providerFuture.cancel(false)
             cameraProvider?.unbindAll()
             camera = null

@@ -160,8 +160,8 @@ fun CheckScreen(
                 },
                 actions = {
                     IconButton(onClick = {
-                        page = page.copy(loadError = null, progress = 0)
-                        webViewHolder.webView.reload()
+                        page = page.forReload()
+                        controller?.reload(card) ?: webViewHolder.webView.loadUrl(provider.checkUrl)
                     }) {
                         Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.check_reload))
                     }

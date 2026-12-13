@@ -25,7 +25,6 @@ class PinStabilizer(
     private val window = ArrayDeque<PinOcrCandidate?>()
     private var locked: PinOcrCandidate? = null
 
-    /** Returns the locked PIN, or null while undecided. */
     fun offer(candidate: PinOcrCandidate?): PinOcrCandidate? {
         locked?.let { return it }
         val accepted = candidate?.takeIf { it.meanConfidence >= minConfidence }

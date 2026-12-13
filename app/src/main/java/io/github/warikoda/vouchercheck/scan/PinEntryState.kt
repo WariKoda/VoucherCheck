@@ -24,7 +24,6 @@ class PinEntryState private constructor(
 
     val filledCount: Int get() = digits.count { it != null }
 
-    /** The PIN when every box is filled, otherwise null. */
     val pin: String? get() = if (filledCount == length) digits.joinToString("") else null
 
     fun digitAt(index: Int): Char? = digits[index]
@@ -48,7 +47,6 @@ class PinEntryState private constructor(
 
     fun clear(): PinEntryState = PinEntryState(length, List(length) { null }, null, edited = true, suggested = false)
 
-    /** Applies an OCR reading unless the user already touched the PIN. */
     fun applySuggestion(suggestion: String): PinEntryState {
         require(suggestion.length == length && suggestion.all { it in '0'..'9' }) { "Suggestion does not fit $length boxes" }
         if (edited) return this

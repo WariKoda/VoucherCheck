@@ -147,7 +147,10 @@ fun ManualNumberEntry(
 ) {
     val format = provider.numberFormat
     val numeric = format !is NumberFormat.FreeText
-    val keyboard = KeyboardOptions(keyboardType = if (numeric) KeyboardType.Number else KeyboardType.Text)
+    val keyboard = KeyboardOptions(
+        keyboardType = if (numeric) KeyboardType.Number else KeyboardType.Text,
+        autoCorrectEnabled = false,
+    )
 
     val raw = part1 + part2
     val probe = if (raw.isBlank()) null else BarcodeNumberProbe.probe(provider, raw)
